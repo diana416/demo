@@ -1,0 +1,1658 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leadsales – Demo Interactiva</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:#f8f8f8;overflow:hidden;height:100vh}
+:root{--primary:#4f46e5;--success:#22c55e;--warning:#f59e0b;--error:#ef4444;--border:#e5e7eb;--muted:#9ca3af;--muted2:#6b7280}
+
+/* SPLASH */
+#splash{position:fixed;inset:0;background:linear-gradient(135deg,#1e1b4b,#312e81,#3730a3);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;gap:24px}
+.splash-logo{width:80px;height:80px;background:#25D366;border-radius:20px;display:flex;align-items:center;justify-content:center}
+.splash-logo svg{width:48px;height:48px;fill:white}
+.splash h1{color:white;font-size:32px;font-weight:700;text-align:center;max-width:500px}
+.splash p{color:rgba(255,255,255,0.75);font-size:16px;text-align:center;max-width:400px}
+.splash-btn{background:#25D366;color:white;border:none;padding:16px 40px;border-radius:12px;font-size:18px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif}
+.splash-btn:hover{background:#1ea855}
+.splash-features{display:flex;gap:24px;color:rgba(255,255,255,0.85);font-size:14px}
+.splash-features span::before{content:'✓ ';color:#25D366;font-weight:700}
+
+/* LAYOUT */
+#app{display:flex;height:100vh;overflow:hidden}
+#sidebar{width:64px;background:white;border-right:1px solid var(--border);display:flex;flex-direction:column;align-items:center;padding:12px 0;gap:4px;z-index:100;flex-shrink:0}
+.sb-item{width:48px;height:48px;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;transition:background .15s}
+.sb-item:hover{background:rgba(79,70,229,0.08)}
+.sb-item.active{background:rgba(79,70,229,0.12)}
+.sb-item svg{width:20px;height:20px;color:var(--primary);fill:none;stroke:var(--primary);stroke-width:1.8}
+.sb-item.active svg{stroke:var(--primary)}
+.sb-avatar{width:34px;height:34px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;color:white;font-size:12px;font-weight:600;position:relative;margin-top:auto}
+.sb-dot{width:10px;height:10px;background:#22c55e;border-radius:50%;position:absolute;bottom:0;right:0;border:2px solid white}
+.sb-sep{width:40px;height:1px;background:var(--border);margin:4px 0}
+.sb-badge{position:absolute;top:4px;right:4px;width:8px;height:8px;background:var(--error);border-radius:50%}
+.sb-badge-la{position:absolute;top:3px;right:3px;background:#7c3aed;color:white;font-size:9px;font-weight:700;padding:1px 4px;border-radius:10px;letter-spacing:0}
+
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+#navbar{height:64px;background:white;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;gap:12px;flex-shrink:0}
+.nav-logo{width:32px;height:32px;background:var(--primary);border-radius:8px;display:flex;align-items:center;justify-content:center}
+.nav-logo svg{width:18px;height:18px;stroke:white;fill:none;stroke-width:2}
+.nav-title{font-size:17px;font-weight:600;color:#111;flex:1}
+.nav-btn{padding:8px 16px;border:1px solid var(--border);border-radius:8px;background:white;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif}
+.nav-btn:hover{background:#f9fafb}
+
+#content{flex:1;overflow:hidden;display:flex;flex-direction:column}
+
+/* FUNNEL HEADER */
+#funnel-header{padding:16px 20px 0;background:white;border-bottom:1px solid var(--border);flex-shrink:0}
+.fh-top{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.fh-emoji{font-size:22px}
+.fh-select{font-size:18px;font-weight:700;color:#111;background:none;border:none;outline:none;cursor:pointer;font-family:'DM Sans',sans-serif;padding:0}
+.fh-actions{display:flex;gap:8px;margin-left:auto;align-items:center}
+.fh-avatars{display:flex}
+.fh-av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:white;margin-left:-6px;border:2px solid white;flex-shrink:0}
+.fh-desc{font-size:13px;color:var(--muted2);padding-bottom:10px}
+.fh-btn{padding:7px 14px;border:1px solid var(--border);border-radius:7px;background:white;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif}
+.fh-btn:hover{background:#f9fafb}
+.fh-btn.primary{background:var(--primary);color:white;border-color:var(--primary)}
+.fh-btn.primary:hover{background:#4338ca}
+
+/* KANBAN */
+#kanban{flex:1;overflow-x:auto;padding:16px 20px;display:flex;gap:14px}
+.kanban-col{min-width:230px;width:230px;display:flex;flex-direction:column;gap:10px;flex-shrink:0}
+.col-header{font-size:13px;font-weight:600;color:#374151;display:flex;align-items:center;gap:8px;padding-bottom:4px}
+.col-count{font-size:12px;color:var(--muted);background:#f3f4f6;padding:2px 7px;border-radius:10px}
+.col-cards{display:flex;flex-direction:column;gap:8px;min-height:60px}
+
+/* LEAD CARD */
+.lead-card{background:white;border:1px solid var(--border);border-radius:10px;padding:12px;cursor:pointer;transition:box-shadow .15s,border-color .15s;position:relative}
+.lead-card:hover{box-shadow:0 2px 8px rgba(0,0,0,0.08);border-color:#d1d5db}
+.lead-card.drag-over{border-color:var(--primary);box-shadow:0 0 0 2px rgba(79,70,229,0.2)}
+.card-top{display:flex;align-items:flex-start;gap:10px}
+.card-avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:white;flex-shrink:0;position:relative}
+.card-unread{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;background:var(--error);border-radius:9px;font-size:10px;font-weight:700;color:white;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.card-unread.warn{background:var(--warning)}
+.card-info{flex:1;min-width:0}
+.card-name{font-size:13px;font-weight:600;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px}
+.card-agent{font-size:11px;color:var(--muted2);display:flex;align-items:center;gap:4px;margin-top:2px}
+.card-agent::before{content:'';width:8px;height:8px;background:#25D366;border-radius:50%;display:inline-block;flex-shrink:0}
+.card-bottom{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.card-tag{font-size:11px;padding:2px 7px;border-radius:10px;font-weight:500}
+.card-la-badge{font-size:10px;background:#ede9fe;color:#7c3aed;padding:2px 6px;border-radius:6px;font-weight:600;display:flex;align-items:center;gap:3px}
+.card-amount{font-size:12px;color:#16a34a;font-weight:600;margin-left:auto}
+
+/* CHAT MODAL */
+#chat-modal{position:fixed;inset:0;z-index:500;display:none}
+.chat-overlay{position:absolute;inset:0;background:rgba(0,0,0,0.35)}
+.chat-container{position:absolute;right:0;top:0;bottom:0;width:780px;background:white;display:flex;flex-direction:column;box-shadow:-4px 0 24px rgba(0,0,0,0.12)}
+.chat-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px}
+.chat-av-lg{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;color:white;position:relative;flex-shrink:0}
+.chat-dot{position:absolute;bottom:0;right:0;width:12px;height:12px;background:#25D366;border-radius:50%;border:2px solid white}
+.chat-hinfo{flex:1}
+.chat-hname{font-size:16px;font-weight:700;color:#111}
+.chat-hagent{font-size:13px;color:var(--muted2)}
+.chat-hbtns{display:flex;gap:8px;align-items:center}
+.chat-hbtn{padding:6px 12px;border:1px solid var(--border);border-radius:7px;background:white;font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif}
+.chat-hbtn.wa{background:#25D366;color:white;border-color:#25D366}
+.chat-hbtn:hover{background:#f9fafb}
+.chat-hbtn.wa:hover{background:#1ea855}
+
+.chat-status-bar{padding:10px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.status-select{border:1px solid var(--border);border-radius:7px;padding:5px 10px;font-size:13px;font-family:'DM Sans',sans-serif;background:white;cursor:pointer;outline:none}
+.status-neutral{padding:5px 12px;border:1px solid var(--border);border-radius:7px;font-size:13px;color:var(--muted2)}
+.status-active{display:flex;align-items:center;gap:6px;font-size:12px;color:#16a34a;font-weight:500}
+.status-active::before{content:'';width:8px;height:8px;background:#22c55e;border-radius:50%;animation:pulse 2s infinite}
+
+.chat-body{flex:1;display:flex;overflow:hidden}
+.chat-messages{flex:1;overflow-y:auto;padding:20px;background:#e5ddd5 url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23b5a99a' fill-opacity='0.15'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");display:flex;flex-direction:column;gap:10px}
+.msg{max-width:70%;display:flex;flex-direction:column}
+.msg.out{align-self:flex-end}
+.msg.in{align-self:flex-start}
+.msg-bubble{padding:10px 14px;border-radius:12px;font-size:13px;line-height:1.5}
+.msg.out .msg-bubble{background:#d9fdd3;border-radius:12px 12px 3px 12px}
+.msg.in .msg-bubble{background:white;border-radius:12px 12px 12px 3px}
+.msg.template .msg-bubble{background:#d1fae5;border:1px solid #a7f3d0;border-radius:12px}
+.msg-template-label{font-size:10px;font-weight:600;color:#065f46;margin-bottom:4px;display:flex;align-items:center;gap:4px}
+.msg-time{font-size:11px;color:var(--muted);margin-top:2px;display:flex;align-items:center;gap:4px}
+.msg.out .msg-time{justify-content:flex-end}
+.tick{color:#53bdeb;font-size:13px}
+.msg-scheduled{background:#ede9fe;border:1px solid #c4b5fd;border-radius:12px;padding:10px 14px;font-size:13px;max-width:70%;align-self:flex-end}
+.msg-audio{background:#d9fdd3;border-radius:12px 12px 3px 12px;padding:12px 14px;display:flex;align-items:center;gap:10px;max-width:70%;align-self:flex-end}
+.audio-wave{display:flex;align-items:center;gap:2px;height:24px}
+.audio-wave span{width:3px;border-radius:2px;background:#075e54;animation:wave .8s ease-in-out infinite alternate}
+
+.chat-right-panel{width:260px;border-left:1px solid var(--border);overflow-y:auto;background:#fafafa}
+.crp-section{border-bottom:1px solid var(--border)}
+.crp-header{padding:12px 16px;font-size:13px;font-weight:600;color:#374151;display:flex;align-items:center;justify-content:space-between;cursor:pointer}
+.crp-header:hover{background:#f3f4f6}
+.crp-body{padding:12px 16px;display:none}
+.crp-body.open{display:block}
+.crp-row{display:flex;justify-content:space-between;align-items:center;padding:4px 0;font-size:12px}
+.crp-label{color:var(--muted2)}
+.crp-val{color:#111;font-weight:500;text-align:right;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crp-note{width:100%;border:1px solid var(--border);border-radius:6px;padding:8px;font-size:12px;font-family:'DM Sans',sans-serif;resize:none;outline:none;min-height:70px}
+.crp-note:focus{border-color:var(--primary)}
+.crp-btn{width:100%;margin-top:6px;padding:7px;background:var(--primary);color:white;border:none;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif}
+.note-item{background:white;border:1px solid var(--border);border-radius:6px;padding:8px;font-size:12px;margin-bottom:6px}
+.note-ts{font-size:10px;color:var(--muted);margin-top:4px}
+.ai-summary{background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;padding:10px;font-size:12px;color:#0c4a6e;line-height:1.6}
+.sched-item{background:white;border:1px solid #c4b5fd;border-radius:6px;padding:8px;font-size:12px;margin-bottom:6px}
+.sched-ts{font-size:10px;color:#7c3aed;margin-top:2px}
+
+.chat-input-area{border-top:1px solid var(--border);padding:12px 16px}
+.ai-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.ai-chip{padding:6px 12px;background:#ede9fe;color:#5b21b6;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;border:none;font-family:'DM Sans',sans-serif}
+.ai-chip:hover{background:#ddd6fe}
+.input-row{display:flex;align-items:center;gap:8px}
+.chat-input{flex:1;border:1px solid var(--border);border-radius:22px;padding:10px 16px;font-size:13px;font-family:'DM Sans',sans-serif;outline:none}
+.chat-input:focus{border-color:var(--primary)}
+.irow-btn{width:36px;height:36px;border-radius:50%;border:none;background:#f3f4f6;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.irow-btn:hover{background:#e5e7eb}
+.irow-btn.send{background:var(--primary);color:white}
+.irow-btn.send:hover{background:#4338ca}
+.emoji-picker{position:absolute;bottom:80px;left:20px;background:white;border:1px solid var(--border);border-radius:12px;padding:10px;display:none;flex-wrap:wrap;gap:4px;width:260px;box-shadow:0 4px 20px rgba(0,0,0,0.12);z-index:10}
+.emoji-picker.open{display:flex}
+.ep-item{font-size:20px;cursor:pointer;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:6px}
+.ep-item:hover{background:#f3f4f6}
+.recording-bar{display:none;align-items:center;gap:10px;flex:1}
+.rec-dot{width:10px;height:10px;border-radius:50%;background:var(--error);animation:pulse 1s infinite}
+.rec-time{font-size:14px;font-weight:600;color:var(--error);font-variant-numeric:tabular-nums}
+.rec-wave{display:flex;align-items:center;gap:2px;flex:1;height:28px}
+.rec-wave span{width:3px;border-radius:2px;background:#ef4444;animation:wave .4s ease-in-out infinite alternate}
+.sched-popover{position:absolute;bottom:80px;left:50%;transform:translateX(-50%);background:white;border:1px solid var(--border);border-radius:12px;padding:16px;width:280px;box-shadow:0 4px 20px rgba(0,0,0,0.12);display:none;z-index:10}
+.sched-popover.open{display:block}
+.sched-popover label{font-size:12px;color:var(--muted2);display:block;margin-bottom:4px}
+.sched-popover input,.sched-popover textarea{width:100%;border:1px solid var(--border);border-radius:6px;padding:7px 10px;font-size:13px;font-family:'DM Sans',sans-serif;outline:none;margin-bottom:10px}
+.sched-popover textarea{resize:none;height:60px}
+.sched-popover input:focus,.sched-popover textarea:focus{border-color:var(--primary)}
+
+/* DASHBOARD */
+#dashboard{flex:1;overflow-y:auto;padding:24px;display:none;gap:20px;flex-direction:column}
+.dash-greeting{font-size:22px;font-weight:700;color:#111}
+.dash-subtitle{font-size:14px;color:var(--muted2);margin-top:4px}
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.dash-card{background:white;border:1px solid var(--border);border-radius:12px;padding:20px}
+.dash-card-title{font-size:14px;font-weight:600;color:#374151;margin-bottom:16px}
+.dash-ws{display:flex;align-items:center;gap:14px;padding:16px;background:white;border:1px solid var(--border);border-radius:12px}
+.ws-av{width:48px;height:48px;border-radius:10px;background:var(--primary);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:white}
+.ws-name{font-size:15px;font-weight:600;color:#111}
+.ws-wid{font-size:11px;color:var(--muted);font-family:monospace;margin:2px 0}
+.ws-meta{display:flex;gap:8px;margin-top:4px;align-items:center}
+.badge-active{background:#dcfce7;color:#16a34a;font-size:11px;font-weight:600;padding:2px 8px;border-radius:10px}
+.ws-pay{font-size:11px;color:var(--muted2)}
+.metric-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.metric-card{background:#f9fafb;border-radius:8px;padding:14px;text-align:center}
+.metric-val{font-size:24px;font-weight:700;color:#111}
+.metric-label{font-size:11px;color:var(--muted2);margin-top:2px}
+.metric-change{font-size:11px;margin-top:4px}
+.metric-up{color:#16a34a}
+.metric-down{color:var(--error)}
+.metric-warn{background:#fef2f2;border-radius:8px;padding:14px}
+.fomo-banner{background:linear-gradient(135deg,#312e81,#4f46e5);border-radius:12px;padding:20px;cursor:pointer;display:flex;align-items:center;gap:16px}
+.fomo-banner:hover{opacity:0.95}
+.fomo-text{color:rgba(255,255,255,0.9);font-size:14px;line-height:1.6;flex:1}
+.fomo-cta{font-size:12px;color:white;font-weight:600;margin-top:6px}
+.int-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.int-item:last-child{border:none;padding-bottom:0}
+.int-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;background:#f3f4f6}
+.int-name{font-size:13px;font-weight:600;color:#111;flex:1}
+.int-status{font-size:12px;padding:3px 10px;border-radius:10px;font-weight:500}
+.int-connected{background:#dcfce7;color:#16a34a;cursor:pointer}
+.int-connect{background:#f3f4f6;color:var(--muted2)}
+.user-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)}
+.user-item:last-child{border:none}
+.user-av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:white}
+.user-name{font-size:13px;font-weight:600;color:#111;flex:1}
+.user-role{font-size:11px;color:var(--muted);background:#f3f4f6;padding:2px 8px;border-radius:10px}
+.help-card{background:#f0f4ff;border-radius:12px;padding:20px;text-align:center}
+.help-card p{font-size:13px;color:#374151;margin:8px 0 16px}
+.help-btn{background:var(--primary);color:white;border:none;padding:10px 24px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif}
+
+/* LEAD AGENT VIEW */
+#leadagent-view{flex:1;overflow-y:auto;padding:0;display:none;flex-direction:column}
+.la-header{padding:20px 24px;border-bottom:1px solid var(--border);background:white;display:flex;align-items:center;gap:14px}
+.la-header-icon{width:44px;height:44px;background:linear-gradient(135deg,#7c3aed,#4f46e5);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px}
+.la-header h1{font-size:20px;font-weight:700;color:#111}
+.la-header p{font-size:13px;color:var(--muted2);margin-top:2px}
+.la-badge-new{background:#7c3aed;color:white;font-size:11px;font-weight:700;padding:3px 10px;border-radius:10px;animation:pulse-purple 2s infinite}
+
+.la-body{flex:1;display:flex;overflow:hidden}
+.la-config{flex:1;overflow-y:auto;padding:24px;display:flex;flex-direction:column;gap:16px}
+.la-card{background:white;border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.la-card-header{padding:16px 20px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none}
+.la-card-header:hover{background:#fafafa}
+.la-card-title{font-size:14px;font-weight:600;color:#111;display:flex;align-items:center;gap:8px}
+.la-card-title .step-badge{width:22px;height:22px;border-radius:50%;background:var(--primary);color:white;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.la-card-title .step-badge.done{background:#22c55e}
+.la-card-body{padding:0 20px 20px;display:none}
+.la-card-body.open{display:block}
+.la-chevron{font-size:12px;color:var(--muted);transition:transform .2s}
+.la-chevron.open{transform:rotate(180deg)}
+
+.la-stage{background:#f9fafb;border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:10px}
+.la-stage-header{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.la-stage-emoji{font-size:18px}
+.la-stage-name{font-size:14px;font-weight:600;color:#111}
+.la-stage-agent{display:flex;align-items:center;gap:6px}
+.la-stage-agent-label{font-size:11px;color:var(--muted2)}
+.la-agent-pill{font-size:11px;padding:3px 10px;border-radius:10px;font-weight:600;cursor:pointer;border:none;font-family:'DM Sans',sans-serif}
+.la-agent-pill.persona{background:#e0f2fe;color:#0369a1}
+.la-agent-pill.la{background:#ede9fe;color:#7c3aed}
+.la-stage-desc{font-size:12px;color:var(--muted2);margin-bottom:8px}
+.la-questions{display:flex;flex-direction:column;gap:6px}
+.la-question{font-size:12px;color:#374151;padding:6px 10px;background:white;border:1px solid var(--border);border-radius:6px;display:flex;align-items:center;gap:6px}
+.la-question::before{content:'?';width:16px;height:16px;background:#ede9fe;color:#7c3aed;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0}
+.la-add-q{font-size:12px;color:var(--primary);cursor:pointer;display:flex;align-items:center;gap:4px;margin-top:6px;padding:4px 0;background:none;border:none;font-family:'DM Sans',sans-serif}
+.la-add-q:hover{text-decoration:underline}
+.la-tone-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.la-tone-opt{padding:10px 14px;border:1.5px solid var(--border);border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;text-align:center;transition:all .15s}
+.la-tone-opt:hover{border-color:var(--primary);color:var(--primary);background:#f5f3ff}
+.la-tone-opt.selected{border-color:var(--primary);background:#ede9fe;color:#5b21b6}
+.la-files{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.la-file{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#f9fafb;border:1px solid var(--border);border-radius:8px}
+.la-file-icon{font-size:20px}
+.la-file-name{font-size:13px;font-weight:500;color:#111;flex:1}
+.la-file-size{font-size:11px;color:var(--muted)}
+.la-file-status{font-size:11px;padding:2px 8px;border-radius:10px;background:#dcfce7;color:#16a34a;font-weight:500}
+.la-capacity{font-size:12px;color:var(--muted2);margin-bottom:8px}
+.la-progress-bar{height:6px;background:#e5e7eb;border-radius:3px;overflow:hidden;margin-bottom:12px}
+.la-progress-fill{height:100%;background:var(--primary);border-radius:3px;width:20%}
+.la-add-file{padding:8px 16px;border:1px dashed var(--border);border-radius:8px;background:white;font-size:13px;color:var(--primary);cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:500;width:100%}
+
+.la-preview{width:340px;border-left:1px solid var(--border);display:flex;flex-direction:column;background:#f9fafb;flex-shrink:0}
+.la-preview-header{padding:14px 16px;background:#065f46;color:white;display:flex;align-items:center;gap:10px}
+.la-preview-title{font-size:14px;font-weight:600;flex:1}
+.la-preview-reinit{background:rgba(255,255,255,0.2);color:white;border:none;padding:6px 12px;border-radius:6px;font-size:12px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:4px}
+.la-preview-reinit:hover{background:rgba(255,255,255,0.3)}
+.la-stage-progress{padding:12px 16px;border-bottom:1px solid var(--border);background:white}
+.la-stage-label{font-size:11px;color:var(--muted2);margin-bottom:8px;display:flex;justify-content:space-between}
+.la-stage-dots{display:flex;gap:4px;overflow-x:auto;padding-bottom:4px}
+.la-stage-dot{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:48px}
+.la-stage-circle{width:36px;height:36px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:14px;background:white;flex-shrink:0;transition:all .3s}
+.la-stage-circle.active{border-color:var(--primary);background:#ede9fe}
+.la-stage-circle.done{border-color:#22c55e;background:#dcfce7}
+.la-stage-dot-label{font-size:9px;color:var(--muted2);text-align:center;max-width:48px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.la-suggest-chips{padding:8px 12px;display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--border);background:white}
+.la-suggest-chip{padding:6px 12px;background:#e0f2fe;color:#0369a1;border-radius:20px;font-size:11px;font-weight:500;cursor:pointer;border:none;font-family:'DM Sans',sans-serif}
+.la-suggest-chip:hover{background:#bae6fd}
+.la-chat-messages{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;background:#e5ddd5}
+.la-msg{max-width:80%}
+.la-msg.out{align-self:flex-end}
+.la-msg.in{align-self:flex-start}
+.la-msg-bubble{padding:8px 12px;border-radius:10px;font-size:12px;line-height:1.5}
+.la-msg.out .la-msg-bubble{background:#dcfce7;border-radius:10px 10px 2px 10px}
+.la-msg.in .la-msg-bubble{background:white;border-radius:10px 10px 10px 2px}
+.la-msg-time{font-size:10px;color:var(--muted);margin-top:2px;text-align:right}
+.la-chat-input-area{padding:10px;border-top:1px solid var(--border);background:white;display:flex;gap:8px}
+.la-chat-input{flex:1;border:1px solid var(--border);border-radius:20px;padding:8px 12px;font-size:12px;font-family:'DM Sans',sans-serif;outline:none}
+.la-chat-input:focus{border-color:var(--primary)}
+.la-send-btn{background:#25D366;color:white;border:none;width:32px;height:32px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px}
+.la-send-btn:hover{background:#1ea855}
+.la-activate-bar{padding:12px 16px;border-top:1px solid var(--border);background:white;display:flex;gap:8px;align-items:center}
+.la-activate-btn{flex:1;padding:10px;background:var(--primary);color:white;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif}
+.la-activate-btn:hover{background:#4338ca}
+.la-later-btn{padding:10px 16px;background:white;color:var(--muted2);border:1px solid var(--border);border-radius:8px;font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif}
+.la-typing{display:flex;align-items:center;gap:4px;padding:8px 12px;background:white;border-radius:10px;width:fit-content;align-self:flex-start}
+.la-typing span{width:6px;height:6px;background:var(--muted);border-radius:50%;animation:bounce .6s ease-in-out infinite}
+.la-typing span:nth-child(2){animation-delay:.15s}
+.la-typing span:nth-child(3){animation-delay:.3s}
+
+/* MODALS */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:800;display:flex;align-items:center;justify-content:center}
+.modal-box{background:white;border-radius:16px;padding:32px;max-width:480px;width:90%;text-align:center;position:relative}
+.modal-box.wide{max-width:600px}
+.modal-title{font-size:20px;font-weight:700;color:#111;margin:12px 0 8px}
+.modal-desc{font-size:14px;color:var(--muted2);line-height:1.6;margin-bottom:20px}
+.modal-cta{display:block;width:100%;padding:14px;background:var(--primary);color:white;border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;margin-bottom:10px;text-decoration:none}
+.modal-cta:hover{background:#4338ca}
+.modal-skip{background:none;border:none;color:var(--muted2);font-size:14px;cursor:pointer;font-family:'DM Sans',sans-serif}
+.modal-close{position:absolute;top:16px;right:16px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--muted)}
+.modal-icon{font-size:48px}
+.paywall-badges{display:flex;gap:8px;justify-content:center;margin-bottom:16px;flex-wrap:wrap}
+.pw-badge{background:#ede9fe;color:#5b21b6;padding:6px 14px;border-radius:20px;font-size:13px;font-weight:500}
+.sidebar-preview{text-align:left}
+.sp-row{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.sp-row:last-child{border:none}
+.sp-icon{font-size:24px;flex-shrink:0}
+.sp-info h4{font-size:14px;font-weight:600;color:#111;margin-bottom:4px}
+.sp-info p{font-size:13px;color:var(--muted2)}
+
+/* PLAN COMPARE */
+.plan-compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0;text-align:left}
+.plan-card{border:1px solid var(--border);border-radius:12px;padding:16px}
+.plan-card.featured{border-color:var(--primary);border-width:2px;background:#f5f3ff}
+.plan-name{font-size:15px;font-weight:700;color:#111;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.plan-popular{background:var(--primary);color:white;font-size:10px;padding:2px 8px;border-radius:10px;font-weight:600}
+.plan-feature{font-size:12px;padding:4px 0;display:flex;align-items:center;gap:6px;color:#374151}
+.plan-feature.no{color:var(--muted)}
+.feat-yes{color:#22c55e;font-size:14px}
+.feat-no{color:#d1d5db;font-size:14px}
+
+/* TOUR */
+#tour-overlay{position:fixed;inset:0;z-index:700;pointer-events:none;display:none}
+.tour-dark{position:absolute;background:rgba(0,0,0,0.55);pointer-events:all}
+.tour-tooltip{position:absolute;background:white;border-radius:14px;padding:18px 20px;width:280px;box-shadow:0 8px 32px rgba(0,0,0,0.15);pointer-events:all;z-index:701}
+.tour-step{font-size:10px;font-weight:700;color:var(--primary);letter-spacing:1px;margin-bottom:6px}
+.tour-title{font-size:16px;font-weight:700;color:#111;margin-bottom:6px}
+.tour-desc{font-size:13px;color:var(--muted2);line-height:1.5;margin-bottom:14px}
+.tour-dots{display:flex;gap:6px;margin-bottom:14px}
+.tour-dot{width:8px;height:8px;border-radius:50%;background:#e5e7eb}
+.tour-dot.active{background:var(--primary);width:20px;border-radius:4px}
+.tour-arrow{position:absolute;pointer-events:none}
+.tour-arrow svg{animation:bounce-arrow 1s ease-in-out infinite}
+.tour-skip{font-size:12px;color:var(--muted);cursor:pointer;background:none;border:none;font-family:'DM Sans',sans-serif;display:block;text-align:center;width:100%}
+.tour-highlight{animation:pulse-border 1.5s ease-in-out infinite}
+.tour-cta{display:block;width:100%;padding:12px;background:#25D366;color:white;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;text-decoration:none;margin-bottom:8px}
+
+/* NOTIFICATIONS */
+#notif-container{position:fixed;bottom:20px;right:20px;z-index:900;display:flex;flex-direction:column;gap:8px;pointer-events:none;width:300px}
+.notif{background:white;border:1px solid var(--border);border-radius:12px;padding:12px 14px;box-shadow:0 4px 16px rgba(0,0,0,0.1);display:flex;align-items:flex-start;gap:10px;animation:slideIn .3s ease;pointer-events:all}
+.notif-icon{font-size:20px;flex-shrink:0}
+.notif-content{flex:1}
+.notif-text{font-size:13px;font-weight:500;color:#111}
+.notif-sub{font-size:11px;color:var(--muted2);margin-top:2px}
+
+/* SOCIAL PROOF */
+#social-proof{position:fixed;bottom:60px;left:20px;background:white;border:1px solid var(--border);border-radius:12px;padding:10px 14px;box-shadow:0 2px 12px rgba(0,0,0,0.08);display:flex;align-items:center;gap:8px;font-size:12px;color:#374151;z-index:600;max-width:260px;animation:slideInLeft .3s ease}
+
+/* URGENCY BAR */
+#urgency-bar{position:fixed;bottom:0;left:0;right:0;background:#111;color:white;padding:10px 20px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:13px;font-weight:500;z-index:850}
+.urg-fire{animation:flicker 1.5s ease-in-out infinite}
+.urg-cta{background:#25D366;color:white;border:none;padding:6px 16px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif}
+.urg-cta:hover{background:#1ea855}
+
+/* WA BUTTON */
+#wa-btn{position:fixed;bottom:60px;right:20px;width:52px;height:52px;background:#7c3aed;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 16px rgba(124,58,237,0.4);z-index:800;font-size:24px}
+#wa-popup{position:fixed;bottom:120px;right:20px;background:white;border-radius:12px;padding:16px;width:240px;box-shadow:0 4px 20px rgba(0,0,0,0.12);z-index:800;display:none}
+.wa-popup-text{font-size:13px;color:#374151;margin-bottom:12px}
+.wa-popup-btn{background:#25D366;color:white;border:none;padding:10px 16px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;width:100%}
+.wa-popup-close{position:absolute;top:10px;right:10px;background:none;border:none;font-size:16px;cursor:pointer;color:var(--muted)}
+
+/* CONFETTI */
+.confetti-piece{position:fixed;width:10px;height:10px;border-radius:2px;animation:confetti-fall 3s ease forwards;pointer-events:none;z-index:9998}
+
+@keyframes confetti-fall{0%{transform:translateY(-10px) rotate(0deg);opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+@keyframes pulse-purple{0%,100%{box-shadow:0 0 0 0 rgba(124,58,237,0.4)}50%{box-shadow:0 0 0 6px rgba(124,58,237,0)}}
+@keyframes pulse-border{0%,100%{box-shadow:0 0 0 3px rgba(37,211,102,0.4)}50%{box-shadow:0 0 0 6px rgba(37,211,102,0.1)}}
+@keyframes wave{0%{height:4px}100%{height:20px}}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes bounce-arrow{0%,100%{transform:translateY(0)}50%{transform:translateY(8px)}}
+@keyframes slideIn{from{transform:translateX(120%);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes slideInLeft{from{transform:translateX(-120%);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes flicker{0%,100%{opacity:1}50%{opacity:0.7}}
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="splash-logo">
+    <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+  </div>
+  <h1>Prueba Leadsales como si ya fuera tuyo</h1>
+  <p>Explora el CRM #1 para WhatsApp en LATAM. Gestiona leads, automatiza seguimientos y cierra más ventas.</p>
+  <div class="splash-features">
+    <span>14 días por $7 USD</span>
+    <span>Acompañamiento en vivo</span>
+    <span>Lead Agent IA incluido</span>
+  </div>
+  <button class="splash-btn" onclick="startDemo()">Comenzar el recorrido ▸</button>
+</div>
+
+<!-- APP -->
+<div id="app" style="display:none">
+  <!-- SIDEBAR -->
+  <div id="sidebar">
+    <div class="sb-item" onclick="showDashboard()" title="Home">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    </div>
+    <div class="sb-item" onclick="showSidebarModal('leadclick')" title="LeadClick">
+      <svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M13 12H3"/></svg>
+    </div>
+    <div class="sb-item active" onclick="showKanban()" id="sb-embudos" title="Embudos">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+    </div>
+    <div class="sb-item" onclick="showSidebarModal('mensajes')" title="Mensajes">
+      <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+      <div class="sb-badge"></div>
+    </div>
+    <div class="sb-item" onclick="showSidebarModal('crm')" title="CRM Actividades">
+      <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81a19.79 19.79 0 01-3.07-8.7A2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92z"/></svg>
+    </div>
+    <div class="sb-item" onclick="showSidebarModal('contactos')" title="Contactos">
+      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+    </div>
+    <div class="sb-sep"></div>
+    <div class="sb-item" onclick="showSidebarModal('leadbot')" title="Leadbot">
+      <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/><circle cx="12" cy="16" r="1"/></svg>
+    </div>
+    <!-- LEAD AGENT - NEW STAR FEATURE -->
+    <div class="sb-item" onclick="showLeadAgent()" id="sb-leadagent" title="Lead Agent">
+      <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+      <div class="sb-badge-la">IA</div>
+    </div>
+    <div class="sb-item" onclick="showSidebarModal('ai')" title="Leadsales AI">
+      <svg viewBox="0 0 24 24"><path d="M12 2l1.5 5h5l-4 3 1.5 5-4-3-4 3 1.5-5-4-3h5z"/></svg>
+    </div>
+    <div class="sb-sep"></div>
+    <div class="sb-item" onclick="showSidebarModal('analitica')" title="Analítica">
+      <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+    </div>
+    <div class="sb-item" onclick="showSidebarModal('facturacion')" title="Facturación">
+      <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+    </div>
+    <div class="sb-item" onclick="showSidebarModal('ayuda')" title="Ayuda">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3M12 17h.01"/></svg>
+    </div>
+    <div class="sb-item" onclick="showPaywall()" title="Configuración">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+    </div>
+    <div class="sb-avatar">DL<div class="sb-dot"></div></div>
+  </div>
+
+  <!-- MAIN -->
+  <div id="main">
+    <!-- NAVBAR -->
+    <div id="navbar">
+      <div class="nav-logo"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
+      <span class="nav-title">Leadsales – Línea oficial de seguimiento</span>
+      <button class="nav-btn" onclick="showPaywall()">Buscar</button>
+      <button class="nav-btn" onclick="showPaywall()">Filtros</button>
+    </div>
+
+    <!-- CONTENT -->
+    <div id="content">
+
+      <!-- DASHBOARD -->
+      <div id="dashboard" style="display:none;flex:1;overflow-y:auto;padding:24px;flex-direction:column;gap:20px">
+        <div>
+          <div class="dash-greeting">Hola, Usuario Demo 👋</div>
+          <div class="dash-subtitle">Este es el estatus actual de tu espacio de trabajo</div>
+        </div>
+        <div class="dash-ws">
+          <div class="ws-av">L</div>
+          <div>
+            <div class="ws-name">Leadsales – Línea oficial de seguimiento</div>
+            <div class="ws-wid">wid_demo_a8f2c901</div>
+            <div class="ws-meta">
+              <span class="badge-active">Activo</span>
+              <span class="ws-pay">Próximo pago: 28 abr 2026</span>
+            </div>
+          </div>
+        </div>
+        <div class="dash-grid">
+          <div>
+            <div class="dash-card" style="margin-bottom:16px">
+              <div class="dash-card-title">Avance de tus leads</div>
+              <div class="metric-grid">
+                <div class="metric-card"><div class="metric-val">6</div><div class="metric-label">Leads Generados</div><div class="metric-change metric-up">↑ +12%</div></div>
+                <div class="metric-card"><div class="metric-val">0</div><div class="metric-label">Leads Ganados</div><div class="metric-change metric-down">↓ 0%</div></div>
+                <div class="metric-warn"><div style="font-size:13px;font-weight:600;color:#991b1b;margin-bottom:4px">💬 5 leads</div><div style="font-size:11px;color:#991b1b">Sin atender</div></div>
+              </div>
+            </div>
+            <div class="fomo-banner" onclick="showMasivos()">
+              <div style="font-size:32px">🚀</div>
+              <div>
+                <div class="fomo-text">¿Sabías que puedes enviar mensajes masivos? Envía plantillas de WhatsApp a cientos de leads a la vez.</div>
+                <div class="fomo-cta">Descubre qué incluyen los planes Pro y Advanced →</div>
+              </div>
+            </div>
+            <div class="dash-card" style="margin-top:16px">
+              <div class="dash-card-title">Estado de integraciones</div>
+              <div class="int-item"><div class="int-icon">💬</div><div class="int-name">WhatsApp Business</div><span class="int-status int-connected" onclick="showMasivos()">Conectado →</span></div>
+              <div class="int-item"><div class="int-icon">📘</div><div class="int-name">Facebook</div><span class="int-status int-connect">Conectar</span></div>
+              <div class="int-item"><div class="int-icon">📸</div><div class="int-name">Instagram</div><span class="int-status int-connect">Conectar</span></div>
+            </div>
+          </div>
+          <div>
+            <div class="dash-card" style="margin-bottom:16px">
+              <div class="dash-card-title" style="display:flex;align-items:center;justify-content:space-between">Usuarios del equipo <button class="fh-btn" style="font-size:12px" onclick="showPaywall()">+ Agregar</button></div>
+              <div class="user-item"><div class="user-av" style="background:#4f46e5">DG</div><div class="user-name">DenisseGu...</div><span class="user-role">ADMIN</span></div>
+              <div class="user-item"><div class="user-av" style="background:#0891b2">PF</div><div class="user-name">PacoFuent...</div><span class="user-role">ADMIN</span></div>
+              <div class="user-item"><div class="user-av" style="background:#059669">KS</div><div class="user-name">KarlaSara</div><span class="user-role">ADMIN</span></div>
+              <div class="user-item"><div class="user-av" style="background:#d97706">ZO</div><div class="user-name">ZamirOrtiz</div><span class="user-role">ADMIN</span></div>
+            </div>
+            <div class="help-card">
+              <div style="font-size:32px">🎓</div>
+              <p>Resuelve tus dudas en Leadsales Academy</p>
+              <button class="help-btn" onclick="window.open('https://wa.me/524426111646','_blank')">Ingresa y aprende</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FUNNEL HEADER -->
+      <div id="funnel-header">
+        <div class="fh-top">
+          <span class="fh-emoji" id="fh-emoji">🪙</span>
+          <select class="fh-select" id="funnel-select" onchange="changeFunnel(this.value)">
+            <option value="sellers">Sellers</option>
+            <option value="soporte">Soporte</option>
+            <option value="marketing">Marketing</option>
+          </select>
+          <div class="fh-actions">
+            <div class="fh-avatars" id="team-avatars"></div>
+            <button class="fh-btn" onclick="showPaywall()">Configuración</button>
+            <button class="fh-btn" onclick="showPaywall()">Auto asignación</button>
+            <button class="fh-btn primary" onclick="showPaywall()">+ Agregar lead</button>
+          </div>
+        </div>
+        <div class="fh-desc" id="fh-desc">Embudo específico para seguimiento y cierre de trials y planes (No modificar)</div>
+      </div>
+
+      <!-- KANBAN -->
+      <div id="kanban"></div>
+
+      <!-- LEAD AGENT VIEW -->
+      <div id="leadagent-view" style="display:none;flex:1;overflow:hidden;flex-direction:column">
+        <div class="la-header">
+          <div class="la-header-icon">⚡</div>
+          <div style="flex:1">
+            <h1>Lead Agent</h1>
+            <p>Configura tu asistente de IA para atender y calificar leads automáticamente en WhatsApp</p>
+          </div>
+          <span class="la-badge-new">✨ Nuevo</span>
+        </div>
+        <div class="la-body">
+          <div class="la-config">
+            <!-- Tu negocio -->
+            <div class="la-card">
+              <div class="la-card-header" onclick="toggleLaCard(this)">
+                <div class="la-card-title"><span class="step-badge done">✓</span> Tu negocio</div>
+                <span class="la-chevron open">▾</span>
+              </div>
+              <div class="la-card-body open">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+                  <div><div style="font-size:12px;color:var(--muted2);margin-bottom:4px">Nombre del negocio</div><input type="text" value="Leadsales" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px;font-family:'DM Sans',sans-serif;outline:none"></div>
+                  <div><div style="font-size:12px;color:var(--muted2);margin-bottom:4px">Industria</div><input type="text" value="CRM / SaaS" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px;font-family:'DM Sans',sans-serif;outline:none"></div>
+                  <div style="grid-column:span 2"><div style="font-size:12px;color:var(--muted2);margin-bottom:4px">¿Qué vendes?</div><textarea style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px;font-family:'DM Sans',sans-serif;outline:none;resize:none;height:60px">CRM para WhatsApp — ayudamos a negocios LATAM a gestionar leads y cerrar más ventas desde WhatsApp</textarea></div>
+                </div>
+              </div>
+            </div>
+            <!-- Tu embudo -->
+            <div class="la-card">
+              <div class="la-card-header" onclick="toggleLaCard(this)">
+                <div class="la-card-title"><span class="step-badge done">✓</span> Tu embudo de ventas</div>
+                <span class="la-chevron">▾</span>
+              </div>
+              <div class="la-card-body" id="la-stages-body">
+                <div style="font-size:12px;color:var(--muted2);margin-bottom:12px">El Lead Agent atenderá a tus prospectos y los moverá por estas etapas automáticamente:</div>
+                <div id="la-stages"></div>
+              </div>
+            </div>
+            <!-- Lead Agent config -->
+            <div class="la-card">
+              <div class="la-card-header" onclick="toggleLaCard(this)">
+                <div class="la-card-title"><span class="step-badge">3</span> Configura tu Lead Agent</div>
+                <span class="la-chevron">▾</span>
+              </div>
+              <div class="la-card-body">
+                <div style="font-size:12px;color:var(--muted2);margin-bottom:8px">Tono de comunicación</div>
+                <div class="la-tone-grid">
+                  <div class="la-tone-opt selected" onclick="selectTone(this)">😊 Casual y amigable</div>
+                  <div class="la-tone-opt" onclick="selectTone(this)">💼 Profesional</div>
+                  <div class="la-tone-opt" onclick="selectTone(this)">⚡ Directo al punto</div>
+                  <div class="la-tone-opt" onclick="selectTone(this)">🎯 Consultivo</div>
+                </div>
+                <div style="font-size:12px;color:var(--muted2);margin-top:14px;margin-bottom:8px">Personalidad del asistente</div>
+                <textarea style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;font-size:13px;font-family:'DM Sans',sans-serif;outline:none;resize:none;height:70px">Soy el asistente de ventas de Leadsales. Soy entusiasta, empático y experto en CRM para WhatsApp. Siempre busco entender la necesidad del prospecto antes de ofrecer una solución.</textarea>
+              </div>
+            </div>
+            <!-- Archivos de conocimiento -->
+            <div class="la-card">
+              <div class="la-card-header" onclick="toggleLaCard(this)">
+                <div class="la-card-title"><span class="step-badge done">✓</span> Archivos de conocimiento</div>
+                <span class="la-chevron">▾</span>
+              </div>
+              <div class="la-card-body">
+                <div class="la-capacity">20% de la capacidad del asistente utilizada</div>
+                <div class="la-progress-bar"><div class="la-progress-fill"></div></div>
+                <div class="la-files">
+                  <div class="la-file"><div class="la-file-icon">📄</div><div><div class="la-file-name">Playbook de Ventas — WAPI Leadsales.pdf</div><div class="la-file-size">195.32 KB</div></div><span class="la-file-status">Listo</span></div>
+                  <div class="la-file"><div class="la-file-icon">📄</div><div><div class="la-file-name">Playbook Manejo de clientes disruptivos.pdf</div><div class="la-file-size">138.59 KB</div></div><span class="la-file-status">Listo</span></div>
+                </div>
+                <button class="la-add-file" onclick="showPaywall()">+ Agregar archivo de conocimiento</button>
+              </div>
+            </div>
+            <div style="padding-bottom:80px"></div>
+          </div>
+
+          <!-- PREVIEW PANEL -->
+          <div class="la-preview">
+            <div class="la-preview-header">
+              <div style="width:36px;height:36px;background:#075e54;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px">🤖</div>
+              <div class="la-preview-title">Prueba tu asistente<br><span style="font-size:11px;font-weight:400;opacity:.8">Simula una conversación con un cliente</span></div>
+              <button class="la-preview-reinit" onclick="resetLaChat()">↺ Reiniciar</button>
+            </div>
+            <div class="la-stage-progress">
+              <div class="la-stage-label"><span>ETAPA ACTUAL DEL LEAD</span><span id="la-stage-counter" style="color:var(--primary);font-weight:700">0/5</span></div>
+              <div class="la-stage-dots" id="la-stage-dots"></div>
+            </div>
+            <div style="padding:10px 12px;background:white;border-bottom:1px solid var(--border)">
+              <div style="font-size:11px;color:var(--muted2);margin-bottom:6px">Prueba preguntar:</div>
+              <div class="la-suggest-chips">
+                <button class="la-suggest-chip" onclick="sendLaMsg(this.textContent)">Hola, me interesa saber más</button>
+                <button class="la-suggest-chip" onclick="sendLaMsg(this.textContent)">¿Cuánto cuesta?</button>
+                <button class="la-suggest-chip" onclick="sendLaMsg(this.textContent)">¿Qué opciones tienen?</button>
+                <button class="la-suggest-chip" onclick="sendLaMsg(this.textContent)">Quiero hablar con alguien</button>
+              </div>
+            </div>
+            <div class="la-chat-messages" id="la-chat-msgs"></div>
+            <div class="la-chat-input-area">
+              <input class="la-chat-input" id="la-chat-input" placeholder="Escribe como si fueras un cliente..." onkeydown="if(event.key==='Enter')sendLaMsg()">
+              <button class="la-send-btn" onclick="sendLaMsg()">➤</button>
+            </div>
+            <div class="la-activate-bar">
+              <button class="la-later-btn" onclick="showKanban()">← Atrás</button>
+              <span style="font-size:11px;color:var(--muted2);cursor:pointer" onclick="showPaywall()">Activar después</span>
+              <button class="la-activate-btn" onclick="window.open('https://buy.stripe.com/5kQ9AS6WV4j38Tp7LB1VK18?client_reference_id=Mockup','_blank')">Activar Lead Agent →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- CHAT MODAL -->
+<div id="chat-modal">
+  <div class="chat-overlay" onclick="closeChat()"></div>
+  <div class="chat-container">
+    <div class="chat-header">
+      <div class="chat-av-lg" id="chat-av"><div class="chat-dot"></div></div>
+      <div class="chat-hinfo">
+        <div class="chat-hname" id="chat-name"></div>
+        <div class="chat-hagent" id="chat-agent-label"></div>
+      </div>
+      <div class="chat-hbtns">
+        <button class="chat-hbtn" onclick="showPaywall()">📊 Historial</button>
+        <button class="chat-hbtn wa">💬 WhatsApp</button>
+        <button class="chat-hbtn" onclick="closeChat()">✕</button>
+      </div>
+    </div>
+    <div class="chat-status-bar">
+      <select class="status-select" id="chat-status-sel"></select>
+      <span class="status-neutral">Neutral</span>
+      <span class="status-active">● Conversación activa</span>
+    </div>
+    <div class="chat-body">
+      <div style="flex:1;display:flex;flex-direction:column">
+        <div class="chat-messages" id="chat-messages"></div>
+        <div style="padding:8px 16px;border-top:1px solid var(--border);background:white;position:relative">
+          <div class="ai-chips" id="ai-chips" style="display:none"></div>
+          <div class="sched-popover" id="sched-popover">
+            <div style="font-size:13px;font-weight:600;margin-bottom:10px">📅 Programar mensaje</div>
+            <label>Fecha y hora</label>
+            <input type="datetime-local" id="sched-dt">
+            <label>Mensaje</label>
+            <textarea id="sched-text" placeholder="Escribe tu mensaje programado..."></textarea>
+            <div style="display:flex;gap:8px">
+              <button class="fh-btn" onclick="document.getElementById('sched-popover').classList.remove('open')" style="flex:1">Cancelar</button>
+              <button class="fh-btn primary" onclick="scheduleMsg()" style="flex:1">Programar</button>
+            </div>
+          </div>
+          <div class="emoji-picker" id="emoji-picker">
+            <div class="ep-item" onclick="insertEmoji('😊')">😊</div><div class="ep-item" onclick="insertEmoji('👋')">👋</div><div class="ep-item" onclick="insertEmoji('🙏')">🙏</div><div class="ep-item" onclick="insertEmoji('💪')">💪</div><div class="ep-item" onclick="insertEmoji('🔥')">🔥</div><div class="ep-item" onclick="insertEmoji('✅')">✅</div><div class="ep-item" onclick="insertEmoji('❤️')">❤️</div><div class="ep-item" onclick="insertEmoji('👍')">👍</div><div class="ep-item" onclick="insertEmoji('🎉')">🎉</div><div class="ep-item" onclick="insertEmoji('💰')">💰</div><div class="ep-item" onclick="insertEmoji('📞')">📞</div><div class="ep-item" onclick="insertEmoji('⭐')">⭐</div><div class="ep-item" onclick="insertEmoji('🚀')">🚀</div><div class="ep-item" onclick="insertEmoji('💡')">💡</div><div class="ep-item" onclick="insertEmoji('📱')">📱</div><div class="ep-item" onclick="insertEmoji('🤝')">🤝</div><div class="ep-item" onclick="insertEmoji('😅')">😅</div><div class="ep-item" onclick="insertEmoji('🥳')">🥳</div><div class="ep-item" onclick="insertEmoji('💬')">💬</div><div class="ep-item" onclick="insertEmoji('📊')">📊</div><div class="ep-item" onclick="insertEmoji('🎯')">🎯</div><div class="ep-item" onclick="insertEmoji('⚡')">⚡</div><div class="ep-item" onclick="insertEmoji('✨')">✨</div><div class="ep-item" onclick="insertEmoji('🌟')">🌟</div><div class="ep-item" onclick="insertEmoji('😍')">😍</div><div class="ep-item" onclick="insertEmoji('🙌')">🙌</div><div class="ep-item" onclick="insertEmoji('💼')">💼</div><div class="ep-item" onclick="insertEmoji('📈')">📈</div><div class="ep-item" onclick="insertEmoji('🎁')">🎁</div><div class="ep-item" onclick="insertEmoji('🏆')">🏆</div><div class="ep-item" onclick="insertEmoji('⏰')">⏰</div><div class="ep-item" onclick="insertEmoji('📝')">📝</div>
+          </div>
+          <div class="input-row" id="normal-input-row">
+            <button class="irow-btn" onclick="showPaywall()" title="Adjuntar">＋</button>
+            <input class="chat-input" id="chat-input" placeholder="Escribe un mensaje..." onkeydown="handleChatKey(event)" oninput="onChatInput(this.value)">
+            <button class="irow-btn" id="emoji-btn" onclick="toggleEmoji()">😊</button>
+            <button class="irow-btn" onclick="showPaywall()" title="Acciones rápidas">⚡</button>
+            <button class="irow-btn" onclick="toggleSched()" title="Programar">📅</button>
+            <button class="irow-btn" onclick="toggleAI()" title="AI">✦</button>
+            <button class="irow-btn" id="rec-btn" onclick="startRecording()" title="Audio">🎤</button>
+            <button class="irow-btn send" onclick="sendChatMsg()">➤</button>
+          </div>
+          <div class="input-row" id="rec-input-row" style="display:none">
+            <div class="rec-dot"></div>
+            <span class="rec-time" id="rec-time">0:00</span>
+            <div class="rec-wave" id="rec-wave"></div>
+            <button class="fh-btn" onclick="cancelRecording()">Cancelar</button>
+            <button class="fh-btn primary" onclick="sendAudio()">Enviar</button>
+          </div>
+        </div>
+      </div>
+      <div class="chat-right-panel">
+        <div class="crp-section">
+          <div class="crp-header" onclick="toggleCrp(this)">Atributos <span>▾</span></div>
+          <div class="crp-body open">
+            <div class="crp-row"><span class="crp-label">Nombre</span><span class="crp-val" id="crp-name">—</span></div>
+            <div class="crp-row"><span class="crp-label">Medio</span><span class="crp-val">WhatsApp</span></div>
+            <div class="crp-row"><span class="crp-label">Correo</span><span class="crp-val">—</span></div>
+            <div class="crp-row"><span class="crp-label">Valor</span><span class="crp-val">$0</span></div>
+            <div class="crp-row"><span class="crp-label">Empresa</span><span class="crp-val">—</span></div>
+            <div class="crp-row"><span class="crp-label">Tags</span><span class="crp-val">—</span></div>
+          </div>
+        </div>
+        <div class="crp-section">
+          <div class="crp-header" onclick="toggleCrp(this)">📝 Notas <span>▾</span></div>
+          <div class="crp-body">
+            <div id="notes-list"></div>
+            <textarea class="crp-note" id="note-input" placeholder="Agregar nota..."></textarea>
+            <button class="crp-btn" onclick="saveNote()">Guardar nota</button>
+          </div>
+        </div>
+        <div class="crp-section">
+          <div class="crp-header" onclick="toggleCrp(this)">✦ Leadsales AI <span>▾</span></div>
+          <div class="crp-body" id="ai-summary-panel">
+            <div class="ai-summary">Abre una conversación y activa el asistente AI para ver un resumen automático aquí.</div>
+          </div>
+        </div>
+        <div class="crp-section">
+          <div class="crp-header" onclick="toggleCrp(this)">📅 Mensajes programados <span>▾</span></div>
+          <div class="crp-body" id="sched-list-panel">
+            <div style="font-size:12px;color:var(--muted2)">Sin mensajes programados</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PAYWALL MODAL -->
+<div id="paywall-modal" class="modal-overlay" style="display:none" onclick="if(event.target===this)this.style.display='none'">
+  <div class="modal-box">
+    <button class="modal-close" onclick="document.getElementById('paywall-modal').style.display='none'">✕</button>
+    <div class="modal-icon">🔒</div>
+    <div class="modal-title">Función disponible en tu cuenta</div>
+    <div class="modal-desc">Activa tu trial de 14 días por $7 USD para desbloquear todas las funciones de Leadsales y empezar a cerrar más ventas desde WhatsApp.</div>
+    <div class="paywall-badges"><span class="pw-badge">✓ 14 días por $7 USD</span><span class="pw-badge">✓ Acompañamiento en vivo</span><span class="pw-badge">✓ Lead Agent IA</span></div>
+    <a href="https://buy.stripe.com/5kQ9AS6WV4j38Tp7LB1VK18?client_reference_id=Mockup" target="_blank" class="modal-cta">🚀 Activar mi trial</a>
+    <button class="modal-skip" onclick="document.getElementById('paywall-modal').style.display='none'">Seguir explorando</button>
+  </div>
+</div>
+
+<!-- MASIVOS MODAL -->
+<div id="masivos-modal" class="modal-overlay" style="display:none" onclick="if(event.target===this)this.style.display='none'">
+  <div class="modal-box wide" style="max-height:90vh;overflow-y:auto;text-align:left">
+    <button class="modal-close" onclick="document.getElementById('masivos-modal').style.display='none'">✕</button>
+    <div style="font-size:24px;margin-bottom:8px">📨</div>
+    <div class="modal-title" style="text-align:left">Mensajes masivos – WhatsApp Business</div>
+    <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:16px;margin:16px 0;font-size:13px;line-height:1.7">
+      <div style="font-size:12px;font-weight:600;color:#065f46;margin-bottom:8px">🟢 Plantilla de WhatsApp Business</div>
+      Hola <strong>{{nombre}}</strong>, te contactamos de <strong>{{empresa}}</strong> para contarte sobre nuestra solución CRM para WhatsApp.<br><br>
+      ¿Te gustaría agendar una demo de 15 minutos esta semana? 🚀
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:16px">
+      <div class="metric-card"><div class="metric-val" style="font-size:20px">342</div><div class="metric-label">Audiencia (leads)</div></div>
+      <div class="metric-card"><div class="metric-val" style="font-size:20px">💬 API</div><div class="metric-label">WhatsApp Business</div></div>
+      <div class="metric-card"><div class="metric-val" style="font-size:20px">~$17</div><div class="metric-label">Costo estimado USD</div></div>
+    </div>
+    <div style="background:#fefce8;border:1px solid #fde68a;border-radius:8px;padding:10px 14px;font-size:12px;color:#92400e;margin-bottom:16px">⚠️ Se requieren créditos para envíos masivos — cada mensaje tiene costo cobrado directamente por Meta</div>
+    <div style="font-size:14px;font-weight:700;margin-bottom:12px">Comparativa de planes:</div>
+    <div class="plan-compare">
+      <div class="plan-card">
+        <div class="plan-name">BASIC</div>
+        <div class="plan-feature"><span class="feat-yes">✓</span> QR WhatsApp</div>
+        <div class="plan-feature"><span class="feat-yes">✓</span> Facebook Messenger</div>
+        <div class="plan-feature"><span class="feat-yes">✓</span> Instagram</div>
+        <div class="plan-feature no"><span class="feat-no">✗</span> Mensajes masivos</div>
+        <div class="plan-feature no"><span class="feat-no">✗</span> API WhatsApp Business</div>
+        <div class="plan-feature no"><span class="feat-no">✗</span> Reportes avanzados</div>
+        <div class="plan-feature no"><span class="feat-no">✗</span> Lead Agent IA</div>
+        <div class="plan-feature no"><span class="feat-no">✗</span> Auto asignación</div>
+      </div>
+      <div class="plan-card featured">
+        <div class="plan-name">PRO / ADVANCED <span class="plan-popular">POPULAR</span></div>
+        <div class="plan-feature"><span class="feat-yes">✓</span> API WhatsApp Business</div>
+        <div class="plan-feature"><span class="feat-yes">✓</span> Messenger + Instagram</div>
+        <div class="plan-feature"><span class="feat-yes">✓</span> <strong>Mensajes masivos</strong></div>
+        <div class="plan-feature"><span class="feat-yes">✓</span> <strong>Reportes avanzados</strong></div>
+        <div class="plan-feature"><span class="feat-yes">✓</span> <strong>Lead Agent IA</strong></div>
+        <div class="plan-feature"><span class="feat-yes">✓</span> <strong>Auto asignación</strong></div>
+        <div class="plan-feature"><span class="feat-yes">✓</span> Soporte prioritario</div>
+        <div class="plan-feature"><span class="feat-yes">✓</span> Chatbot inteligente</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:4px">
+      <button class="fh-btn" onclick="document.getElementById('masivos-modal').style.display='none'" style="flex:1">Cerrar</button>
+      <a href="https://buy.stripe.com/5kQ9AS6WV4j38Tp7LB1VK18?client_reference_id=Mockup" target="_blank" class="modal-cta" style="flex:2;margin-bottom:0">🚀 Quiero Plan Pro</a>
+    </div>
+  </div>
+</div>
+
+<!-- SIDEBAR MODAL -->
+<div id="sidebar-modal" class="modal-overlay" style="display:none" onclick="if(event.target===this)this.style.display='none'">
+  <div class="modal-box">
+    <button class="modal-close" onclick="document.getElementById('sidebar-modal').style.display='none'">✕</button>
+    <div class="modal-icon" id="sb-modal-icon"></div>
+    <div class="modal-title" id="sb-modal-title"></div>
+    <div class="modal-desc" id="sb-modal-desc"></div>
+    <div style="font-size:12px;color:var(--muted2);margin-bottom:12px;background:#f3f4f6;padding:8px 12px;border-radius:8px">🎮 Esta es una demo interactiva — las funciones completas están disponibles en tu cuenta</div>
+    <div class="paywall-badges"><span class="pw-badge">✓ 14 días por $7 USD</span><span class="pw-badge">✓ Acompañamiento en vivo</span></div>
+    <a href="https://buy.stripe.com/5kQ9AS6WV4j38Tp7LB1VK18?client_reference_id=Mockup" target="_blank" class="modal-cta">🚀 Comenzar trial</a>
+    <button class="modal-skip" onclick="document.getElementById('sidebar-modal').style.display='none'">Seguir explorando</button>
+  </div>
+</div>
+
+<!-- TOUR OVERLAY -->
+<div id="tour-overlay">
+  <div class="tour-dark" id="td-top"></div>
+  <div class="tour-dark" id="td-bottom"></div>
+  <div class="tour-dark" id="td-left"></div>
+  <div class="tour-dark" id="td-right"></div>
+  <div class="tour-tooltip" id="tour-tooltip">
+    <div class="tour-step" id="t-step">PASO 1 DE 4</div>
+    <div class="tour-dots" id="t-dots"></div>
+    <div class="tour-title" id="t-title"></div>
+    <div class="tour-desc" id="t-desc"></div>
+    <button class="tour-skip" onclick="endTour()">Omitir tour</button>
+    <div class="tour-arrow" id="tour-arrow">
+      <svg width="40" height="60" viewBox="0 0 40 60"><line x1="20" y1="0" x2="20" y2="46" stroke="#25D366" stroke-width="3" stroke-dasharray="6,4"/><polygon points="20,60 8,42 32,42" fill="#25D366"/></svg>
+    </div>
+  </div>
+</div>
+
+<!-- NOTIF CONTAINER -->
+<div id="notif-container"></div>
+
+<!-- SOCIAL PROOF -->
+<div id="social-proof" style="display:none"></div>
+
+<!-- URGENCY BAR -->
+<div id="urgency-bar">
+  <span class="urg-fire">🔥</span>
+  <span>Trial: 14 días por $7 USD — válido esta semana</span>
+  <button class="urg-cta" onclick="window.open('https://buy.stripe.com/5kQ9AS6WV4j38Tp7LB1VK18?client_reference_id=Mockup','_blank')">Comenzar prueba →</button>
+</div>
+
+<!-- WA BUTTON -->
+<div id="wa-btn" onclick="toggleWaPopup()">💬</div>
+<div id="wa-popup">
+  <button class="wa-popup-close" onclick="document.getElementById('wa-popup').style.display='none'">✕</button>
+  <div class="wa-popup-text">💬 ¿Aún tienes dudas? Te ayudamos por aquí</div>
+  <button class="wa-popup-btn" onclick="window.open('https://wa.me/524426111646?text=Hola%2C%20me%20interesa%20Leadsales%20%F0%9F%91%8B','_blank')">Escríbenos por WhatsApp</button>
+</div>
+
+<script>
+const STRIPE = 'https://buy.stripe.com/5kQ9AS6WV4j38Tp7LB1VK18?client_reference_id=Mockup';
+const WA = 'https://wa.me/524426111646?text=Hola%2C%20me%20interesa%20Leadsales%20%F0%9F%91%8B';
+
+const AVATARS = ['#4f46e5','#0891b2','#059669','#d97706','#7c3aed','#be185d','#0369a1','#b45309'];
+const AGENTS = ['DenisseGu...','PacoFuent...','KarlaSara','ZamirOrtiz','PatricioOrt...','TabataTrej...','UrielSolan...'];
+
+const FUNNELS = {
+  sellers: {
+    emoji:'🪙', name:'Sellers', desc:'Embudo específico para seguimiento y cierre de trials y planes (No modificar)',
+    columns:[
+      {name:'Nuevos mensajes',count:523,leads:[
+        {n:'María Rodríguez',u:4,a:'DenisseGu...',amt:'',star:true,la:false},
+        {n:'Carlos Hernández',u:2,a:'KarlaSara',amt:'$1,200',star:false,la:true},
+        {n:'Viridiana Torres',u:7,a:'PacoFuent...',amt:'',star:false,la:false},
+        {n:'Expertos en Aire',u:1,a:'ZamirOrtiz',amt:'',star:true,la:true},
+        {n:'Florencia Duarte',u:3,a:'PatricioOrt...',amt:'',star:false,la:false},
+        {n:'JL Distribuciones',u:0,a:'TabataTrej...',amt:'',star:false,la:false},
+        {n:'Cristina Peña',u:5,a:'DenisseGu...',amt:'',star:false,la:true},
+        {n:'Javier Jaramillo',u:2,a:'PacoFuent...',amt:'',star:false,la:false},
+      ]},
+      {name:'No Asistidos',count:449,leads:[
+        {n:'Casa Blanca Bienes...',u:0,a:'KarlaSara',amt:'$890',star:false,la:false},
+        {n:'Roberto Salinas',u:1,a:'ZamirOrtiz',amt:'',star:true,la:true},
+        {n:'Alejandra Vega',u:3,a:'UrielSolan...',amt:'',star:false,la:false},
+        {n:'Tech Solutions MX',u:0,a:'PacoFuent...',amt:'$2,400',star:false,la:true},
+        {n:'Mariana Guerrero',u:2,a:'DenisseGu...',amt:'',star:false,la:false},
+        {n:'Sergio León',u:0,a:'KarlaSara',amt:'$1,500',star:true,la:false},
+      ]},
+      {name:'Sí Asistidos',count:559,leads:[
+        {n:'Daniela Fuentes',u:0,a:'TabataTrej...',amt:'$3,200',star:true,la:true},
+        {n:'Fernando Ortega',u:1,a:'PatricioOrt...',amt:'$1,800',star:false,la:false},
+        {n:'Grupo Innova',u:0,a:'ZamirOrtiz',amt:'$5,000',star:true,la:true},
+        {n:'Laura Mendoza',u:2,a:'UrielSolan...',amt:'$950',star:false,la:false},
+        {n:'Esteban Ríos',u:0,a:'DenisseGu...',amt:'$2,100',star:false,la:true},
+      ]},
+      {name:'Negociación/Cotiza...',count:199,leads:[
+        {n:'Inversiones Crespo',u:0,a:'KarlaSara',amt:'$8,500',star:true,la:true},
+        {n:'Patricia Morales',u:1,a:'PacoFuent...',amt:'$4,200',star:false,la:false},
+        {n:'Diego Castellanos',u:0,a:'ZamirOrtiz',amt:'$3,600',star:true,la:false},
+        {n:'Miriam Sandoval',u:0,a:'TabataTrej...',amt:'$2,900',star:false,la:true},
+      ]},
+      {name:'Espera de Pago',count:21,leads:[
+        {n:'Ana Lucía Bravo',u:0,a:'DenisseGu...',amt:'$6,000',star:true,la:false},
+        {n:'Corporativo TMX',u:0,a:'PacoFuent...',amt:'$12,000',star:true,la:true},
+        {n:'Héctor Jiménez',u:0,a:'KarlaSara',amt:'$3,400',star:false,la:false},
+      ]},
+      {name:'Cerrados ✓',count:8,leads:[
+        {n:'Soluciones Beta',u:0,a:'ZamirOrtiz',amt:'$9,800',star:true,la:true},
+        {n:'Valentina Cruz',u:0,a:'PatricioOrt...',amt:'$4,500',star:true,la:false},
+      ]},
+    ]
+  },
+  soporte: {
+    emoji:'🎧', name:'Soporte', desc:'Embudo de tickets de soporte técnico y atención al cliente',
+    columns:[
+      {name:'Tickets nuevos',count:87,leads:[
+        {n:'Ana Torres',u:3,a:'TabataTrej...',amt:'',star:false,la:false},
+        {n:'Miguel Reyes',u:1,a:'UrielSolan...',amt:'',star:false,la:true},
+        {n:'Grupo Nexo',u:5,a:'KarlaSara',amt:'',star:false,la:false},
+        {n:'Lucía Ibáñez',u:2,a:'DenisseGu...',amt:'',star:false,la:false},
+      ]},
+      {name:'En revisión',count:45,leads:[
+        {n:'Pedro Alvarado',u:1,a:'ZamirOrtiz',amt:'',star:false,la:false},
+        {n:'Sofía Meza',u:0,a:'PacoFuent...',amt:'',star:false,la:true},
+        {n:'Distribuidora ABC',u:2,a:'PatricioOrt...',amt:'',star:false,la:false},
+      ]},
+      {name:'En progreso',count:32,leads:[
+        {n:'Ramón Quiroga',u:0,a:'TabataTrej...',amt:'',star:false,la:false},
+        {n:'Empresa Norte',u:1,a:'UrielSolan...',amt:'',star:false,la:false},
+      ]},
+      {name:'Esperando cliente',count:18,leads:[
+        {n:'Catalina Ruiz',u:0,a:'KarlaSara',amt:'',star:false,la:true},
+        {n:'Oscar Medina',u:0,a:'DenisseGu...',amt:'',star:false,la:false},
+      ]},
+      {name:'Resueltos ✓',count:156,leads:[
+        {n:'Grupo Solís',u:0,a:'ZamirOrtiz',amt:'',star:false,la:false},
+        {n:'Fernanda López',u:0,a:'PacoFuent...',amt:'',star:false,la:false},
+      ]},
+    ]
+  },
+  marketing: {
+    emoji:'📣', name:'Marketing', desc:'Embudo de campañas, prospectos inbound y nurturing',
+    columns:[
+      {name:'Leads de campaña',count:342,leads:[
+        {n:'Jimena Acosta',u:2,a:'PatricioOrt...',amt:'',star:false,la:true},
+        {n:'Negocios Verde',u:4,a:'TabataTrej...',amt:'',star:false,la:false},
+        {n:'Luis Carrillo',u:1,a:'UrielSolan...',amt:'',star:false,la:true},
+        {n:'Ximena Paredes',u:3,a:'KarlaSara',amt:'',star:false,la:false},
+        {n:'Innovatech SA',u:0,a:'DenisseGu...',amt:'',star:false,la:false},
+      ]},
+      {name:'Primer contacto',count:198,leads:[
+        {n:'Beatriz Navarro',u:1,a:'PacoFuent...',amt:'',star:false,la:true},
+        {n:'Rodrigo Estrada',u:0,a:'ZamirOrtiz',amt:'',star:false,la:false},
+        {n:'Digital Mx',u:2,a:'PatricioOrt...',amt:'',star:false,la:false},
+      ]},
+      {name:'Nurturing',count:124,leads:[
+        {n:'Camila Herrera',u:0,a:'TabataTrej...',amt:'',star:true,la:true},
+        {n:'Marcos Delgado',u:1,a:'UrielSolan...',amt:'',star:false,la:false},
+        {n:'StartupQro',u:0,a:'KarlaSara',amt:'',star:false,la:true},
+      ]},
+      {name:'Calificados MQL',count:56,leads:[
+        {n:'Andrea Pedraza',u:0,a:'DenisseGu...',amt:'$3,000',star:true,la:true},
+        {n:'Comercial Sur',u:0,a:'PacoFuent...',amt:'$5,500',star:false,la:false},
+      ]},
+      {name:'Pasados a Ventas',count:23,leads:[
+        {n:'Hugo Villalobos',u:0,a:'ZamirOrtiz',amt:'$7,200',star:true,la:true},
+        {n:'Inversiones Luz',u:0,a:'PatricioOrt...',amt:'$4,800',star:true,la:false},
+      ]},
+    ]
+  }
+};
+
+const CONVOS = {
+  sellers:{
+    0:[{t:'in',m:'Hola! vi su publicidad en Facebook, ¿cómo funciona Leadsales?'},{t:'out',m:'¡Hola! 👋 Qué gusto que te comunicaste. Leadsales es un CRM diseñado especialmente para WhatsApp. ¿Tienes un negocio y manejas clientes por WhatsApp actualmente?'},{t:'in',m:'Sí, tengo una papelería y me llegan muchos mensajes'}],
+    1:[{t:'out',m:'Buenas tardes, ¿pudimos resolver tu duda del otro día?'},{t:'in',m:'Sí gracias, pero tengo otra pregunta'},{t:'out',m:'¡Con gusto! Cuéntame en qué te puedo ayudar 😊'}],
+    2:[{t:'out',m:'Hola! Te comparto la cotización que platicamos:'},{t:'in',m:'Perfecto, déjame revisarla con mi socio'},{t:'out',m:'Por supuesto, tómate el tiempo. Estaremos pendientes ¿en cuánto tiempo crees que puedan decidir?'}],
+    3:[{t:'in',m:'El precio está un poco alto para nuestro presupuesto actual'},{t:'out',m:'Entiendo perfectamente. ¿Cuánto sería cómodo para tu equipo? Podemos ver opciones de pago mensual o anual — con anual ahorras 2 meses completos 💰'},{t:'in',m:'¿Tienen plan anual?'}],
+    4:[{t:'out',m:'¡Todo listo! Aquí está tu link de pago: pay.leadsales.io/checkout ✅'},{t:'in',m:'Perfecto, ahora mismo lo proceso'},{t:'out',m:'Excelente 🎉 En cuanto se confirme, tu onboarder te contactará para arrancar'}],
+    5:[{t:'out',m:'¡Bienvenido a Leadsales! 🎉 Tu cuenta ya está activa.'},{t:'in',m:'Genial! ¿Por dónde empezamos?'},{t:'out',m:'Tu setuper estará contigo en los próximos minutos. ¡Ya formas parte de la familia Leadsales! 💪'}]
+  },
+  soporte:{
+    0:[{t:'in',m:'Hola, tengo un problema con la integración de WhatsApp'},{t:'out',m:'Hola! Entiendo tu situación. ¿Puedes decirme qué mensaje de error te aparece?'},{t:'in',m:'Me dice "sesión expirada" constantemente'}],
+    1:[{t:'out',m:'Estamos revisando tu caso con el equipo técnico'},{t:'in',m:'¿Cuánto tiempo tardará?'},{t:'out',m:'Aproximadamente 24 horas. Te notificamos por aquí en cuanto tengamos respuesta'}],
+    2:[{t:'out',m:'Tenemos una solución parcial — por favor intenta reconectar tu WhatsApp'},{t:'in',m:'Listo, ya lo hice'},{t:'out',m:'Perfecto, monitorearemos tu caso por las próximas horas'}],
+    3:[{t:'out',m:'Necesitamos que compartas un screenshot del error'},{t:'in',m:'Ya te lo envié al correo'},{t:'out',m:'Gracias, lo revisamos y te respondemos pronto 👍'}],
+    4:[{t:'out',m:'¡Tu ticket ha sido resuelto! El problema era un token expirado'},{t:'in',m:'Funcionó perfectamente, gracias!'},{t:'out',m:'Un placer ayudarte. Si tienes más dudas, aquí estamos 😊'}]
+  },
+  marketing:{
+    0:[{t:'in',m:'Llegué por un anuncio de Facebook sobre CRM para WhatsApp'},{t:'out',m:'¡Qué bueno que llegaste! Somos el CRM #1 para WhatsApp en LATAM 🚀 ¿Qué tipo de negocio tienes?'},{t:'in',m:'Tengo una tienda de ropa en línea'}],
+    1:[{t:'out',m:'Hola! ¿Tuviste oportunidad de ver la demo que te compartimos?'},{t:'in',m:'Sí, se ve muy interesante'},{t:'out',m:'Me alegra mucho 😊 ¿Qué fue lo que más te llamó la atención?'}],
+    2:[{t:'out',m:'Te comparto este caso de éxito de una tienda similar a la tuya:'},{t:'in',m:'Wow, aumentaron 40% sus ventas'},{t:'out',m:'Exacto! Y lo lograron en sus primeros 2 meses. ¿Te gustaría conocer cómo lo hicieron?'}],
+    3:[{t:'out',m:'Basándonos en nuestra conversación, creo que eres un excelente fit para nuestro plan WAPI'},{t:'in',m:'¿Cuál es la diferencia con el básico?'},{t:'out',m:'Con WAPI tienes API oficial de WhatsApp, mensajes masivos, Lead Agent IA y reportes avanzados 📊'}],
+    4:[{t:'out',m:'¡Listo! Te paso con nuestro equipo de ventas para que te den todos los detalles'},{t:'in',m:'Perfecto'},{t:'out',m:'Nuestro especialista te contactará hoy antes de las 6pm 🎯'}]
+  }
+};
+
+const AI_SUGGESTIONS = {
+  sellers:{
+    0:['¡Hola! Soy tu asistente Leadsales 👋','¿Tienes WhatsApp Business actualmente?','Puedo mostrarte cómo triplicar tu respuesta'],
+    1:['Te recuerdo que tenemos una demo disponible','¿Pudiste hablar con tu equipo?','Aquí estoy para resolver tus dudas'],
+    2:['Te adjunto nuestra cotización actualizada','¿Prefieres plan mensual o anual?','Tenemos financiamiento disponible'],
+    3:['Con pago anual ahorras 2 meses 💰','¿Cuántos agentes necesitas?','Podemos hacer una demo personalizada hoy'],
+    4:['Tu link de pago está listo ✅','¿Necesitas factura?','¿Tienes alguna pregunta antes de pagar?'],
+    5:['¡Bienvenido a la familia! 🎉','Tu setuper te contactará pronto','¿Listo para tu primera sesión?']
+  }
+};
+
+let currentFunnel = 'sellers';
+let currentLeadIdx = null;
+let currentColIdx = null;
+let tourStep = 0;
+let tourActive = false;
+let recTimer = null;
+let recSeconds = 0;
+let schedItems = [];
+let notesList = [];
+let laMessages = [];
+let laStageIdx = 0;
+let dragCard = null;
+let dragCol = null;
+
+const LA_STAGES = [
+  {emoji:'🟢',name:'Contacto inicial',agent:'Lead Agent',questions:['¿Cuál es el nombre de tu negocio?','¿Cuántos agentes usarán el CRM?','¿Ya tienes WhatsApp Business?'],desc:'El asistente recibe al lead y recopila información básica'},
+  {emoji:'🔵',name:'Calificación',agent:'Lead Agent',questions:['¿Cuántos mensajes recibes por día?','¿Cuál es tu presupuesto mensual?','¿Has usado otro CRM antes?'],desc:'Califica al lead según criterios de fit'},
+  {emoji:'🟡',name:'Demo personalizada',agent:'Persona',questions:['¿Qué función te parece más útil?','¿Cuándo podrías hacer una demo?'],desc:'Un agente humano toma control para la demo'},
+  {emoji:'🟠',name:'Seguimiento',agent:'Lead Agent',questions:['¿Pudiste revisar la propuesta?','¿Tienes dudas sobre el precio?'],desc:'El asistente hace follow-up automático'},
+  {emoji:'🟣',name:'Cierre',agent:'Lead Agent',questions:['¿Estás listo para activar tu cuenta?','¿Necesitas factura?'],desc:'El asistente acompaña hasta el pago'},
+];
+
+const LA_RESPONSES = [
+  'Hola! 👋 Soy el asistente de Leadsales. ¿En qué te puedo ayudar hoy?',
+  '¡Excelente pregunta! Leadsales es el CRM #1 para WhatsApp en LATAM. Gestiona todos tus leads desde un solo lugar, con tu equipo. ¿Cuántos mensajes recibes al día aproximadamente?',
+  'Entiendo perfectamente. Nuestros clientes que manejan ese volumen ven resultados desde la primera semana. ¿Tienes WhatsApp Business actualmente?',
+  'Perfecto. Para ayudarte mejor, ¿cuántas personas en tu equipo atienden clientes por WhatsApp?',
+  'Tenemos planes desde $39 USD/mes. Lo mejor es que puedes probar 14 días por solo $7 USD con acompañamiento en vivo. ¿Te gustaría conocer qué incluye cada plan?',
+  '¡Por supuesto! El plan WAPI incluye API oficial de WhatsApp, mensajes masivos, Lead Agent IA y reportes avanzados. El plan Basic es ideal para equipos pequeños. ¿Cuál se ajusta más a lo que buscas?',
+  'Genial! Puedo conectarte con uno de nuestros especialistas para una demo personalizada de 15 minutos. ¿Qué día y hora te queda bien?',
+  '¡Perfecto! Te envío el link para activar tu trial. 🚀 Recuerda que tienes acompañamiento en vivo incluido.',
+];
+
+function startDemo(){
+  document.getElementById('splash').style.display='none';
+  document.getElementById('app').style.display='flex';
+  initTeamAvatars();
+  changeFunnel('sellers');
+  buildLaStages();
+  initLaChat();
+  setTimeout(startTour, 800);
+  setTimeout(startNotifs, 20000);
+  setTimeout(startSocialProof, 8000);
+  setTimeout(()=>{ document.getElementById('wa-popup').style.display='block'; }, 60000);
+}
+
+function initTeamAvatars(){
+  const el = document.getElementById('team-avatars');
+  el.innerHTML = AGENTS.slice(0,5).map((a,i)=>`<div class="fh-av" style="background:${AVATARS[i]};z-index:${5-i}" title="${a}">${a.slice(0,2).toUpperCase()}</div>`).join('');
+}
+
+function changeFunnel(f){
+  currentFunnel = f;
+  const data = FUNNELS[f];
+  document.getElementById('fh-emoji').textContent = data.emoji;
+  document.getElementById('fh-desc').textContent = data.desc;
+  document.getElementById('funnel-select').value = f;
+  buildKanban();
+}
+
+function buildKanban(){
+  const kanban = document.getElementById('kanban');
+  const data = FUNNELS[currentFunnel];
+  kanban.innerHTML = data.columns.map((col,ci)=>`
+    <div class="kanban-col" id="col-${ci}" ondragover="onDragOver(event,${ci})" ondrop="onDrop(event,${ci})" ondragleave="onDragLeave(event,${ci})">
+      <div class="col-header">
+        ${col.name} <span class="col-count">${col.count}</span>
+      </div>
+      <div class="col-cards" id="cards-${ci}">
+        ${col.leads.map((lead,li)=>buildCard(lead,li,ci)).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function buildCard(lead,li,ci){
+  const color = AVATARS[(li+ci*3)%AVATARS.length];
+  const initials = lead.n.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  return `<div class="lead-card" id="card-${ci}-${li}" onclick="openChat('${lead.n}','${lead.a}','${color}',${ci},${li})" draggable="true" ondragstart="onDragStart(event,${ci},${li})">
+    <div class="card-top">
+      <div class="card-avatar" style="background:${color}">${initials}${lead.u>0?`<div class="card-unread ${lead.u>3?'warn':''}">${lead.u}</div>`:''}</div>
+      <div class="card-info">
+        <div class="card-name">${lead.n}${lead.star?'<span style="color:#f59e0b">⭐</span>':''}${lead.u>5?'<span>🔥</span>':''}</div>
+        <div class="card-agent">${lead.a}</div>
+      </div>
+    </div>
+    <div class="card-bottom">
+      ${lead.la?`<span class="card-la-badge">⚡ Lead Agent</span>`:''}
+      ${lead.amt?`<span class="card-amount">${lead.amt}</span>`:''}
+    </div>
+  </div>`;
+}
+
+function onDragStart(e,ci,li){
+  dragCol=ci; dragCard=li;
+  e.dataTransfer.effectAllowed='move';
+}
+function onDragOver(e,ci){
+  e.preventDefault();
+  document.getElementById('col-'+ci).querySelectorAll('.lead-card').forEach(c=>c.classList.add('drag-over'));
+}
+function onDragLeave(e,ci){
+  document.getElementById('col-'+ci).querySelectorAll('.lead-card').forEach(c=>c.classList.remove('drag-over'));
+}
+function onDrop(e,ci){
+  e.preventDefault();
+  document.getElementById('col-'+ci).querySelectorAll('.lead-card').forEach(c=>c.classList.remove('drag-over'));
+  if(dragCol===null||dragCard===null)return;
+  const data=FUNNELS[currentFunnel];
+  const lead=data.columns[dragCol].leads.splice(dragCard,1)[0];
+  data.columns[ci].leads.unshift(lead);
+  const lastColIdx=data.columns.length-1;
+  if(ci===lastColIdx&&currentFunnel==='sellers'){
+    showConfetti();
+    showNotif('🎉','¡Venta cerrada!','Así se siente usar Leadsales','#dcfce7','#16a34a');
+  }
+  buildKanban();
+  if(tourStep===3){advanceTour();}
+  dragCol=null;dragCard=null;
+}
+
+function openChat(name,agent,color,ci,li){
+  currentColIdx=ci; currentLeadIdx=li;
+  const modal=document.getElementById('chat-modal');
+  modal.style.display='block';
+  const av=document.getElementById('chat-av');
+  av.style.background=color;
+  av.innerHTML=`${name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase()}<div class="chat-dot"></div>`;
+  document.getElementById('chat-name').textContent=name;
+  document.getElementById('chat-agent-label').textContent=agent;
+  document.getElementById('crp-name').textContent=name;
+  const sel=document.getElementById('chat-status-sel');
+  const cols=FUNNELS[currentFunnel].columns;
+  sel.innerHTML=cols.map((c,i)=>`<option value="${i}" ${i===ci?'selected':''}>${c.name}</option>`).join('');
+  loadConversation(ci);
+  if(tourStep===1){
+    setTimeout(()=>{
+      const input=document.getElementById('chat-input');
+      input.focus();
+      showTourStep(2);
+    },400);
+  }
+}
+
+function loadConversation(ci){
+  const msgs=document.getElementById('chat-messages');
+  const convos=CONVOS[currentFunnel]||CONVOS.sellers;
+  const convo=convos[ci]||convos[0];
+  const lead=FUNNELS[currentFunnel].columns[ci].leads[currentLeadIdx]||{};
+  const isLa=lead.la;
+  let html=`<div class="msg template"><div class="msg-bubble"><div class="msg-template-label">🟢 Plantilla de WhatsApp Business</div>Hola! Gracias por comunicarte con nosotros. Soy ${isLa?'<strong>Lead Agent ⚡</strong> (asistente IA)':'tu asesor'} de Leadsales. ¿En qué te puedo ayudar?</div><div class="msg-time">Ayer 9:00 <span class="tick">✓✓</span></div></div>`;
+  convo.forEach((m,i)=>{
+    const t=m.t==='out'?'out':'in';
+    const time=`${10+i}:${(i*7%60).toString().padStart(2,'0')}`;
+    html+=`<div class="msg ${t}"><div class="msg-bubble">${m.m}</div><div class="msg-time">${time}${t==='out'?' <span class="tick">✓✓</span>':''}</div></div>`;
+  });
+  msgs.innerHTML=html;
+  msgs.scrollTop=msgs.scrollHeight;
+  updateAiSummary(convo);
+}
+
+function updateAiSummary(convo){
+  document.getElementById('ai-summary-panel').innerHTML=`<div class="ai-summary">✦ <strong>Resumen IA:</strong><br><br>Conversación con ${document.getElementById('chat-name').textContent}. El prospecto mostró interés en el producto. ${convo.length} intercambios registrados. Etapa: ${FUNNELS[currentFunnel].columns[currentColIdx].name}.<br><br><strong>Siguiente acción sugerida:</strong> Dar seguimiento en 24 horas si no hay respuesta.</div>`;
+}
+
+function closeChat(){
+  document.getElementById('chat-modal').style.display='none';
+  document.getElementById('emoji-picker').classList.remove('open');
+  document.getElementById('sched-popover').classList.remove('open');
+  document.getElementById('ai-chips').style.display='none';
+  document.getElementById('normal-input-row').style.display='flex';
+  document.getElementById('rec-input-row').style.display='none';
+  if(recTimer){clearInterval(recTimer);recTimer=null;}
+}
+
+function handleChatKey(e){
+  if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChatMsg();}
+}
+
+function sendChatMsg(){
+  const input=document.getElementById('chat-input');
+  const val=input.value.trim();
+  if(!val)return;
+  addChatMsg('out',val);
+  input.value='';
+  document.getElementById('ai-chips').style.display='none';
+  if(tourStep===2){advanceTour();}
+  setTimeout(()=>{
+    const responses=[
+      'Perfecto, déjame verificar eso 👍','Entendido, con gusto te ayudo','Claro, un momento por favor','¡Excelente! Voy a revisar eso para ti','Gracias por tu mensaje, te respondo en breve 😊'];
+    addChatMsg('in',responses[Math.floor(Math.random()*responses.length)]);
+  },1000);
+}
+
+function addChatMsg(type,text){
+  const msgs=document.getElementById('chat-messages');
+  const now=new Date();
+  const time=`${now.getHours()}:${now.getMinutes().toString().padStart(2,'0')}`;
+  const div=document.createElement('div');
+  div.className=`msg ${type}`;
+  div.innerHTML=`<div class="msg-bubble">${text}</div><div class="msg-time">${time}${type==='out'?' <span class="tick">✓✓</span>':''}</div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop=msgs.scrollHeight;
+}
+
+function onChatInput(val){
+  if(val.length<2)return;
+  const colIdx=currentColIdx||0;
+  const suggestions=(AI_SUGGESTIONS[currentFunnel]||AI_SUGGESTIONS.sellers)[colIdx]||AI_SUGGESTIONS.sellers[0];
+  const chips=document.getElementById('ai-chips');
+  chips.style.display='flex';
+  chips.innerHTML=suggestions.map(s=>`<button class="ai-chip" onclick="useChip('${s}')">${s}</button>`).join('');
+}
+
+function useChip(text){
+  document.getElementById('chat-input').value=text;
+  sendChatMsg();
+}
+
+function toggleEmoji(){
+  document.getElementById('emoji-picker').classList.toggle('open');
+}
+
+function insertEmoji(e){
+  const input=document.getElementById('chat-input');
+  input.value+=e;
+  document.getElementById('emoji-picker').classList.remove('open');
+  input.focus();
+}
+
+function toggleSched(){
+  document.getElementById('sched-popover').classList.toggle('open');
+  document.getElementById('emoji-picker').classList.remove('open');
+}
+
+function scheduleMsg(){
+  const dt=document.getElementById('sched-dt').value;
+  const text=document.getElementById('sched-text').value.trim();
+  if(!text)return;
+  const msgs=document.getElementById('chat-messages');
+  const div=document.createElement('div');
+  div.className='msg-scheduled';
+  div.innerHTML=`📅 <strong>Mensaje programado</strong><br>${text}<br><small style="color:#7c3aed">${dt||'Mañana'}</small>`;
+  msgs.appendChild(div);
+  msgs.scrollTop=msgs.scrollHeight;
+  const panel=document.getElementById('sched-list-panel');
+  schedItems.push({text,dt:dt||'Mañana'});
+  panel.innerHTML=schedItems.map(s=>`<div class="sched-item">${s.text}<div class="sched-ts">📅 ${s.dt}</div></div>`).join('');
+  document.getElementById('sched-popover').classList.remove('open');
+  document.getElementById('sched-text').value='';
+}
+
+function toggleAI(){
+  const chips=document.getElementById('ai-chips');
+  const colIdx=currentColIdx||0;
+  const suggestions=(AI_SUGGESTIONS[currentFunnel]||AI_SUGGESTIONS.sellers)[colIdx]||AI_SUGGESTIONS.sellers[0];
+  chips.style.display=chips.style.display==='flex'?'none':'flex';
+  chips.innerHTML=suggestions.map(s=>`<button class="ai-chip" onclick="useChip('${s}')">${s}</button>`).join('');
+  const panel=document.getElementById('ai-summary-panel');
+  panel.parentElement.querySelector('.crp-body').style.display='block';
+}
+
+function startRecording(){
+  document.getElementById('normal-input-row').style.display='none';
+  document.getElementById('rec-input-row').style.display='flex';
+  recSeconds=0;
+  const wave=document.getElementById('rec-wave');
+  wave.innerHTML=Array.from({length:20},(_,i)=>`<span style="height:${4+Math.random()*16}px;animation-delay:${i*0.05}s"></span>`).join('');
+  recTimer=setInterval(()=>{
+    recSeconds++;
+    const m=Math.floor(recSeconds/60);
+    const s=recSeconds%60;
+    document.getElementById('rec-time').textContent=`${m}:${s.toString().padStart(2,'0')}`;
+  },1000);
+}
+
+function cancelRecording(){
+  clearInterval(recTimer);recTimer=null;
+  document.getElementById('normal-input-row').style.display='flex';
+  document.getElementById('rec-input-row').style.display='none';
+}
+
+function sendAudio(){
+  cancelRecording();
+  const msgs=document.getElementById('chat-messages');
+  const dur=recSeconds;
+  const div=document.createElement('div');
+  div.className='msg-audio';
+  div.style.alignSelf='flex-end';
+  div.innerHTML=`<div style="width:36px;height:36px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;color:white;font-size:16px">▶</div><div class="audio-wave">${Array.from({length:20},()=>`<span style="height:${4+Math.random()*14}px"></span>`).join('')}</div><span style="font-size:11px;color:#075e54">${Math.floor(dur/60)}:${(dur%60).toString().padStart(2,'0')}</span>`;
+  msgs.appendChild(div);
+  msgs.scrollTop=msgs.scrollHeight;
+}
+
+function saveNote(){
+  const input=document.getElementById('note-input');
+  const text=input.value.trim();
+  if(!text)return;
+  const now=new Date().toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'});
+  notesList.push({text,time:now});
+  const list=document.getElementById('notes-list');
+  list.innerHTML=notesList.map(n=>`<div class="note-item">${n.text}<div class="note-ts">${n.time}</div></div>`).join('');
+  input.value='';
+}
+
+function toggleCrp(header){
+  const body=header.nextElementSibling;
+  const chevron=header.querySelector('span:last-child');
+  body.style.display=body.style.display==='block'?'none':'block';
+  chevron.textContent=body.style.display==='block'?'▴':'▾';
+}
+
+// DASHBOARD / VIEWS
+function showDashboard(){
+  setSidebarActive('');
+  document.getElementById('funnel-header').style.display='none';
+  document.getElementById('kanban').style.display='none';
+  document.getElementById('dashboard').style.display='flex';
+  document.getElementById('leadagent-view').style.display='none';
+}
+
+function showKanban(){
+  setSidebarActive('sb-embudos');
+  document.getElementById('funnel-header').style.display='block';
+  document.getElementById('kanban').style.display='flex';
+  document.getElementById('dashboard').style.display='none';
+  document.getElementById('leadagent-view').style.display='none';
+}
+
+function showLeadAgent(){
+  setSidebarActive('sb-leadagent');
+  document.getElementById('funnel-header').style.display='none';
+  document.getElementById('kanban').style.display='none';
+  document.getElementById('dashboard').style.display='none';
+  document.getElementById('leadagent-view').style.display='flex';
+}
+
+function setSidebarActive(id){
+  document.querySelectorAll('.sb-item').forEach(el=>el.classList.remove('active'));
+  if(id)document.getElementById(id).classList.add('active');
+}
+
+// LEAD AGENT LOGIC
+function buildLaStages(){
+  const container=document.getElementById('la-stages');
+  container.innerHTML=LA_STAGES.map((s,i)=>`
+    <div class="la-stage">
+      <div class="la-stage-header">
+        <span class="la-stage-emoji">${s.emoji}</span>
+        <span class="la-stage-name">${s.name}</span>
+        <div style="margin-left:auto;display:flex;gap:6px;align-items:center">
+          <span class="la-stage-agent-label">Atendido por:</span>
+          <button class="la-agent-pill persona">👤 Persona</button>
+          <button class="la-agent-pill la" style="${s.agent==='Lead Agent'?'':'opacity:.5'}">⚡ Lead Agent</button>
+        </div>
+      </div>
+      <div class="la-stage-desc">${s.desc}</div>
+      ${s.questions.length?`<div class="la-questions">${s.questions.map(q=>`<div class="la-question">${q}</div>`).join('')}</div>`:''}
+      <button class="la-add-q">+ Agregar pregunta</button>
+    </div>
+  `).join('');
+  buildLaStageDots();
+}
+
+function buildLaStageDots(){
+  const container=document.getElementById('la-stage-dots');
+  container.innerHTML=LA_STAGES.map((s,i)=>`
+    <div class="la-stage-dot">
+      <div class="la-stage-circle ${i<laStageIdx?'done':i===laStageIdx?'active':''}">${i<laStageIdx?'✓':s.emoji}</div>
+      <div class="la-stage-dot-label">${s.name.split(' ')[0]}</div>
+    </div>
+  `).join('');
+  document.getElementById('la-stage-counter').textContent=`${laStageIdx}/5`;
+}
+
+function initLaChat(){
+  laMessages=[];
+  laStageIdx=0;
+  buildLaStageDots();
+  document.getElementById('la-chat-msgs').innerHTML='<div style="text-align:center;font-size:12px;color:var(--muted2);padding:20px 0">Escribe un mensaje para probar tu asistente</div>';
+}
+
+function resetLaChat(){
+  initLaChat();
+}
+
+function sendLaMsg(text){
+  const input=document.getElementById('la-chat-input');
+  const val=text||input.value.trim();
+  if(!val)return;
+  input.value='';
+  addLaMsg('out',val);
+  // Show typing
+  const msgs=document.getElementById('la-chat-msgs');
+  const typing=document.createElement('div');
+  typing.className='la-msg in la-typing-container';
+  typing.innerHTML=`<div class="la-typing"><span></span><span></span><span></span></div>`;
+  msgs.appendChild(typing);
+  msgs.scrollTop=msgs.scrollHeight;
+  setTimeout(()=>{
+    msgs.removeChild(typing);
+    const resp=LA_RESPONSES[Math.min(laMessages.filter(m=>m.type==='in').length,LA_RESPONSES.length-1)];
+    addLaMsg('in',resp);
+    if(laStageIdx<5){
+      laStageIdx=Math.min(laMessages.filter(m=>m.type==='out').length,4);
+      buildLaStageDots();
+    }
+  },1200);
+}
+
+function addLaMsg(type,text){
+  const msgs=document.getElementById('la-chat-msgs');
+  if(msgs.querySelector('.la-typing-container'))msgs.removeChild(msgs.querySelector('.la-typing-container'));
+  const now=new Date().toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'});
+  laMessages.push({type,text});
+  const div=document.createElement('div');
+  div.className=`la-msg ${type}`;
+  div.innerHTML=`<div class="la-msg-bubble">${text}</div>${type==='out'?`<div class="la-msg-time">${now}</div>`:''}`;
+  msgs.appendChild(div);
+  msgs.scrollTop=msgs.scrollHeight;
+}
+
+function toggleLaCard(header){
+  const body=header.nextElementSibling;
+  const chev=header.querySelector('.la-chevron');
+  const isOpen=body.classList.contains('open');
+  body.classList.toggle('open');
+  chev.classList.toggle('open',!isOpen);
+}
+
+function selectTone(el){
+  document.querySelectorAll('.la-tone-opt').forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+// SIDEBAR MODALS
+const SB_DATA={
+  leadclick:{icon:'🔗',title:'LeadClick',desc:'Captura leads automáticamente desde tus anuncios de Facebook e Instagram directamente en Leadsales. Sin perder ningún contacto.'},
+  mensajes:{icon:'💬',title:'Mensajes',desc:'Bandeja de entrada unificada para todos tus canales. WhatsApp, Facebook e Instagram en un solo lugar.'},
+  crm:{icon:'📞',title:'CRM – Actividades',desc:'Registra llamadas, reuniones y tareas. Mantén el historial completo de cada cliente en un solo lugar.'},
+  contactos:{icon:'👥',title:'Contactos',desc:'Base de datos completa de todos tus prospectos y clientes. Filtros avanzados y segmentación inteligente.'},
+  leadbot:{icon:'🤖',title:'Leadbot',desc:'Automatiza respuestas y califica leads con tu chatbot personalizado. Disponible 24/7 sin intervención humana.'},
+  ai:{icon:'✨',title:'Leadsales AI',desc:'Próximamente: análisis predictivo, sugerencias inteligentes y automatización avanzada potenciada por inteligencia artificial.'},
+  analitica:{icon:'📊',title:'Analítica',desc:'Reportes detallados de conversiones, tiempo de respuesta, rendimiento por agente y ROI de tus campañas.'},
+  facturacion:{icon:'💳',title:'Facturación',desc:'Gestiona tu suscripción, historial de pagos y facturas directamente desde el panel.'},
+  ayuda:{icon:'🎓',title:'Ayuda & Academia',desc:'Accede a tutoriales, guías y sesiones de capacitación en vivo para sacarle el máximo provecho a Leadsales.'},
+};
+
+function showSidebarModal(key){
+  const d=SB_DATA[key];
+  document.getElementById('sb-modal-icon').textContent=d.icon;
+  document.getElementById('sb-modal-title').textContent=d.title;
+  document.getElementById('sb-modal-desc').textContent=d.desc;
+  document.getElementById('sidebar-modal').style.display='flex';
+}
+
+function showPaywall(){
+  document.getElementById('paywall-modal').style.display='flex';
+}
+function showMasivos(){
+  document.getElementById('masivos-modal').style.display='flex';
+}
+function toggleWaPopup(){
+  const p=document.getElementById('wa-popup');
+  p.style.display=p.style.display==='block'?'none':'block';
+}
+
+// TOUR
+function startTour(){
+  tourActive=true;
+  tourStep=0;
+  document.getElementById('tour-overlay').style.display='block';
+  showTourStep(1);
+}
+
+function showTourStep(step){
+  tourStep=step;
+  const overlay=document.getElementById('tour-overlay');
+  const tooltip=document.getElementById('tour-tooltip');
+  const steps=[null,
+    {title:"👆 Haz clic en esta conversación",desc:"Abre el chat de un lead para ver cómo funciona Leadsales en acción.",hasOverlay:true},
+    {title:"✍️ Escribe un mensaje y envíalo",desc:"Prueba enviar un mensaje como si fueras el agente. Mira las sugerencias de IA.",hasOverlay:false},
+    {title:"↔️ Arrastra un lead a otra columna",desc:"Mueve un lead al siguiente estado de tu embudo. Así de fácil gestionas tu pipeline.",hasOverlay:false},
+    {title:"🎉 ¡Ya conoces Leadsales!",desc:"En minutos dominaste las funciones principales. Ahora imagina usarlo con todos tus clientes.",hasOverlay:false,cta:true},
+  ];
+  const s=steps[step];
+  if(!s){endTour();return;}
+  document.getElementById('t-step').textContent=`PASO ${step} DE 4`;
+  document.getElementById('t-title').textContent=s.title;
+  document.getElementById('t-desc').textContent=s.desc;
+  const dots=document.getElementById('t-dots');
+  dots.innerHTML=[1,2,3,4].map(i=>`<div class="tour-dot ${i===step?'active':''}"></div>`).join('');
+  if(step===4){
+    tooltip.style.left='50%';tooltip.style.top='50%';
+    tooltip.style.transform='translate(-50%,-50%)';
+    tooltip.innerHTML=`<div class="tour-step">PASO 4 DE 4</div><div class="tour-dots">${[1,2,3,4].map(i=>`<div class="tour-dot ${i===4?'active':''}"></div>`).join('')}</div><div class="tour-title">🎉 ¡Ya conoces Leadsales!</div><div class="tour-desc">En minutos dominaste las funciones principales. Ahora imagina tener todos tus leads organizados y cerrar más ventas desde WhatsApp.</div><a href="${STRIPE}" target="_blank" class="tour-cta">🚀 Comenzar prueba de 14 días →</a><button class="tour-skip" onclick="endTour()">Seguir explorando</button>`;
+    ['td-top','td-bottom','td-left','td-right'].forEach(id=>document.getElementById(id).style.cssText='inset:0;background:rgba(0,0,0,0.4)');
+    document.getElementById('td-bottom').style.cssText='top:0;background:rgba(0,0,0,0.4)';
+    return;
+  }
+  tooltip.style.transform='';
+  if(step===1){
+    const firstCard=document.querySelector('.lead-card');
+    if(firstCard){
+      const rect=firstCard.getBoundingClientRect();
+      positionTooltipAbove(rect,tooltip);
+      setOverlay(rect);
+      firstCard.style.animation='pulse-border 1.5s infinite';
+    }
+  } else if(step===2){
+    const input=document.getElementById('chat-input');
+    if(input){
+      const rect=input.getBoundingClientRect();
+      tooltip.style.left='50%';
+      tooltip.style.top=`${rect.top-260}px`;
+      tooltip.style.transform='translateX(-50%)';
+      clearOverlay();
+    }
+  } else if(step===3){
+    closeChat();
+    const firstCard=document.querySelector('.lead-card');
+    if(firstCard){
+      const rect=firstCard.getBoundingClientRect();
+      positionTooltipAbove(rect,tooltip);
+      clearOverlay();
+      firstCard.style.animation='pulse-border 1.5s infinite';
+    }
+  }
+}
+
+function positionTooltipAbove(rect,tooltip){
+  const tt=tooltip.getBoundingClientRect();
+  tooltip.style.left=`${rect.left}px`;
+  tooltip.style.top=`${rect.top-200}px`;
+  tooltip.style.transform='';
+}
+
+function setOverlay(rect){
+  const pad=8;
+  document.getElementById('td-top').style.cssText=`top:0;left:0;right:0;height:${rect.top-pad}px`;
+  document.getElementById('td-bottom').style.cssText=`top:${rect.bottom+pad}px;left:0;right:0;bottom:0`;
+  document.getElementById('td-left').style.cssText=`top:${rect.top-pad}px;left:0;width:${rect.left-pad}px;height:${rect.height+pad*2}px`;
+  document.getElementById('td-right').style.cssText=`top:${rect.top-pad}px;left:${rect.right+pad}px;right:0;height:${rect.height+pad*2}px`;
+}
+
+function clearOverlay(){
+  ['td-top','td-bottom','td-left','td-right'].forEach(id=>document.getElementById(id).style.cssText='');
+}
+
+function advanceTour(){
+  if(tourStep<4)showTourStep(tourStep+1);
+}
+
+function endTour(){
+  tourActive=false;
+  tourStep=0;
+  document.getElementById('tour-overlay').style.display='none';
+  clearOverlay();
+  document.querySelectorAll('.lead-card').forEach(c=>c.style.animation='');
+}
+
+// NOTIFICATIONS
+const NOTIFS=[
+  {icon:'📩',text:'Florencia Duarte respondió tu mensaje',sub:'Hace un momento'},
+  {icon:'💰',text:'Sergio León acaba de pagar $1,500',sub:'¡Venta cerrada!'},
+  {icon:'🔔',text:'3 leads esperan respuesta',sub:'Revisa tu bandeja'},
+  {icon:'⚡',text:'Lead Agent cerró una calificación',sub:'Nuevo lead listo para ti'},
+  {icon:'📊',text:'Tu tasa de conversión subió 8%',sub:'Esta semana'},
+  {icon:'🚀',text:'Carlos Hernández inició su trial',sub:'¡Un nuevo cliente!'},
+];
+
+function startNotifs(){
+  let i=0;
+  function show(){
+    if(tourStep>0&&tourStep<4)return;
+    const n=NOTIFS[i%NOTIFS.length];
+    showNotif(n.icon,n.text,n.sub,'#f0fdf4','#16a34a');
+    i++;
+    setTimeout(show,Math.random()*8000+7000);
+  }
+  show();
+}
+
+function showNotif(icon,text,sub,bg,col){
+  const c=document.getElementById('notif-container');
+  const div=document.createElement('div');
+  div.className='notif';
+  div.innerHTML=`<div class="notif-icon">${icon}</div><div class="notif-content"><div class="notif-text">${text}</div><div class="notif-sub">${sub}</div></div>`;
+  c.appendChild(div);
+  playTick();
+  setTimeout(()=>{div.style.opacity='0';div.style.transition='opacity .4s';setTimeout(()=>c.removeChild(div),400);},4000);
+}
+
+function playTick(){
+  try{const a=new AudioContext();const o=a.createOscillator();const g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.value=0.03;o.start();setTimeout(()=>o.stop(),80);}catch(e){}
+}
+
+const SOCIAL=[
+  '🇲🇽 Una empresa en Monterrey inició su trial',
+  '🇨🇴 Un negocio en Bogotá activó plan WAPI',
+  '🇵🇪 Una tienda en Lima se unió a Leadsales',
+  '🇨🇱 Un negocio en Santiago comenzó su prueba',
+  '🇦🇷 Una empresa en Buenos Aires activó su cuenta',
+  '🇲🇽 Un restaurante en CDMX cerró su primera venta',
+];
+
+function startSocialProof(){
+  let i=0;
+  function show(){
+    const el=document.getElementById('social-proof');
+    el.style.display='flex';
+    el.innerHTML=`<span>${SOCIAL[i%SOCIAL.length]}</span>`;
+    el.style.animation='slideInLeft .3s ease';
+    setTimeout(()=>{el.style.display='none';i++;setTimeout(show,Math.random()*10000+15000);},4000);
+  }
+  show();
+}
+
+function showConfetti(){
+  const colors=['#4f46e5','#22c55e','#f59e0b','#ef4444','#7c3aed','#0891b2','#059669'];
+  for(let i=0;i<50;i++){
+    const div=document.createElement('div');
+    div.className='confetti-piece';
+    div.style.left=`${Math.random()*100}vw`;
+    div.style.top='-10px';
+    div.style.background=colors[Math.floor(Math.random()*colors.length)];
+    div.style.animationDuration=`${2+Math.random()*2}s`;
+    div.style.animationDelay=`${Math.random()*.5}s`;
+    div.style.transform=`rotate(${Math.random()*360}deg)`;
+    document.body.appendChild(div);
+    setTimeout(()=>div.remove(),4000);
+  }
+}
+
+// INIT DONE
+</script>
+</body>
+</html>
